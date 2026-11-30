@@ -54,7 +54,7 @@ x-gravitee:
   tested:
     - APIM_VERSION: "4.13.11"
       APIM_REGISTRY: graviteeio
-      AM_VERSION: "4.13.8"
+      AM_VERSION: "4.13.9"
       AM_REGISTRY: graviteeio
   consoles: [bank-web, gamma-ui]
   accounts:

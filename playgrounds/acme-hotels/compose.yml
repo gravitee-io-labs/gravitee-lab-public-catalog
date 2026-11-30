@@ -36,11 +36,11 @@ x-gravitee:
   tested:
     - APIM_VERSION: "4.12.33"
       APIM_REGISTRY: graviteeio
-      AM_VERSION: "4.12.16"
+      AM_VERSION: "4.12.17"
       AM_REGISTRY: graviteeio
     - APIM_VERSION: "4.13.11"
       APIM_REGISTRY: graviteeio
-      AM_VERSION: "4.13.8"
+      AM_VERSION: "4.13.9"
       AM_REGISTRY: graviteeio
   consoles: [apim-management-ui, gamma-ui]
   accounts:
