@@ -1,0 +1,6 @@
+name: Claude Code, Ethan Brooks
+description: The coding agent of Ethan Brooks, a developer of the Engineering team, with his own key
+
+settings:
+  app:
+    type: SIMPLE

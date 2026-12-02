@@ -1,0 +1,149 @@
+# What the guide's Run blocks call, as `sh commands NAME [ARGUMENTS]`. Most play the world around the gateway: a provider
+# goes down, customers write in, a release of the store assistant ships and is rolled back, the Marketing catalog batch
+# runs, the demo starts over. And
+# `protection`, which switches a protection or the stop of the store assistant, as the console does
+
+nl='
+'
+
+# _call WHAT METHOD URL [JSON]: one call to an admin route of the demo, with the demo's admin token. Silent when it
+# works, its answer in $answer; otherwise it prints why, in the service's own words, and fails
+_call() {
+  answer=$(curl -s -X "$2" "$3" -H "X-Admin-Token: $ADMIN_TOKEN" -H 'Content-Type: application/json' \
+    ${4:+-d "$4"} -w "$nl%{http_code}") || { echo "$1 does not answer: start the playground again"; return 1; }
+  status=${answer##*"$nl"}
+  answer=${answer%"$nl"*}
+  case "$status" in 2??) return 0 ;; esac
+  why=$(printf '%s' "$answer" | sed -n 's/.*"message": *"\([^"]*\)".*/\1/p' | head -n 1)
+  echo "$1 refused ($status): ${why:-$answer}"
+  return 1
+}
+
+# _ids TEXT: the conversation ids TEXT names, once each, comma separated
+_ids() { printf '%s' "$1" | grep -o 'CNV-[0-9]*' | awk '!seen[$0]++' | paste -s -d, - | sed 's/,/, /g'; }
+
+_provider() {   # anthropic or onprem, as the relay names them
+  case "$1" in
+    anthropic) echo anthropic ;;
+    onprem|on-prem|ollama) echo ollama ;;
+    *) echo "Name a provider: anthropic or onprem" >&2; return 1 ;;
+  esac
+}
+
+_provider_name() { [ "$1" = anthropic ] && echo Anthropic || echo "The on-prem model"; }
+
+# what each provider answers while it is down: Anthropic's documented overload error, and a server down in the data center
+_outage_error() { [ "$1" = anthropic ] && echo "529 overloaded_error" || echo "503 Service Unavailable"; }
+
+# outage PROVIDER: the provider stops answering, as an outage at the cloud or in the data center would
+outage() {
+  p=$(_provider "$1") && _call "The relay" POST "$RELAY_URL/admin/$p/state" '{"state": "down"}' &&
+    echo "$(_provider_name "$p") is down: every call the gateway sends it now fails with $(_outage_error "$p")."
+}
+
+# restore PROVIDER: the provider answers again
+restore() {
+  p=$(_provider "$1") && _call "The relay" POST "$RELAY_URL/admin/$p/state" '{"state": "up"}' &&
+    echo "$(_provider_name "$p") answers again."
+}
+
+# warm-onprem: the on-prem model loaded in memory now, so that its first answer through the gateway is quick
+warm_onprem() {
+  echo "Loading the on-prem model..."
+  _call "The relay" POST "$RELAY_URL/admin/ollama/warm" || return
+  model=$(printf '%s' "$answer" | sed -n 's/.*"model": *"\([^"]*\)".*/\1/p')
+  seconds=$(printf '%s' "$answer" | sed -n 's/.*"seconds": *\([0-9.]*\).*/\1/p')
+  echo "The on-prem model $model is ready (loaded in $seconds s) and stays in memory while the session uses it."
+}
+
+# new-messages: two customers and a sender with no account write to the help desk; the store assistant picks their
+# messages up on its own
+new_messages() {
+  _call "The help desk" POST "$STORE_URL/admin/messages/new" || return
+  echo "Customers wrote in: $(_ids "$answer"). The store assistant picks them up on its next check of the help desk."
+}
+
+# assistant-release: the team ships release 1.5.0 of the store assistant, then the next customers write in as on any day
+assistant_release() {
+  _call "The store assistant" POST "$ASSISTANT_URL/admin/release" '{"version": "1.5.0"}' || return
+  echo "Release 1.5.0 of the store assistant is live."
+  _call "The help desk" POST "$STORE_URL/admin/messages/new" '{"questions": 3, "injection": false}' || return
+  echo "Customers wrote in: $(_ids "$answer"). The store assistant picks them up on its next check of the help desk."
+}
+
+# assistant-rollback: the team rolls the store assistant back to release 1.4.0, the one before the regression
+assistant_rollback() {
+  _call "The store assistant" POST "$ASSISTANT_URL/admin/release" '{"version": "1.4.0"}' &&
+    echo "The store assistant is back on release 1.4.0: each reply marks its conversation as handled again."
+}
+
+# product-pages [COUNT]: the Marketing team's catalog batch, simulated: it writes the product page of each product of the
+# catalog for each market, one call to the gateway per page with the Marketing app's key, until COUNT pages or the first
+# refusal. One line per page, with the model that answered and what is left of the Marketing budget
+product_pages() {
+  [ -n "$MARKETING_KEY" ] || { echo "The Marketing app's key is not set: start the playground again"; return 1; }
+  # the catalog's own MCP server, read directly: the batch's list of products is not what the chapter is about
+  products=$(curl -s -X POST "$STORE_URL/catalog/mcp" -H 'Content-Type: application/json' \
+    -H 'Accept: application/json, text/event-stream' \
+    -d '{"jsonrpc": "2.0", "id": 1, "method": "tools/call", "params": {"name": "list_products", "arguments": {}}}' |
+    jq -c '.result.structuredContent.products[]' 2>/dev/null)
+  [ -n "$products" ] || { echo "The store's catalog does not answer: start the playground again"; return 1; }
+  i=1
+  for market in "United States" "United Kingdom" "Canada" "Australia"; do
+    while read -r product; do
+      [ "$i" -gt "${1:-24}" ] && return 0
+      name=$(printf '%s' "$product" | jq -r '.name')
+      body=$(jq -nc --argjson product "$product" --arg market "$market" '{model: "auto", max_tokens: 1500, messages: [
+        {role: "system", content: "You write the product pages of an online store: a title, a short introduction, the key features as a bulleted list and the care instructions, in about 300 words, with the spelling and units of the market."},
+        {role: "user", content: "Write the product page for the \($market) store. Product data: \($product | tojson)"}]}')
+      out=$(curl -s -D - -X POST "$LLM_URL/chat/completions" \
+        -H "Authorization: Bearer $MARKETING_KEY" -H 'Content-Type: application/json' -d "$body" \
+        -w "$nl%{http_code}" | tr -d '\r')
+      status=${out##*"$nl"}
+      [ "$status" = 000 ] && { echo "The gateway does not answer: start the playground again"; return 1; }
+      if [ "$status" != 200 ]; then
+        why=$(printf '%s' "${out%"$nl"*}" | sed -n 's/.*"message": *"\([^"]*\)".*/\1/p' | head -n 1)
+        echo "$i. $name, $market page: refused, $status: ${why:-no message}"
+        return 0
+      fi
+      model=$(printf '%s' "$out" | grep -i '^x-llm-proxy-model:' | head -n 1 | sed 's/^[^:]*: *//')
+      # the budget's header counts in millionths of a dollar
+      left=$(printf '%s' "$out" | grep -i '^x-cost-rate-limit-remaining:' | head -n 1 |
+        awk -F': *' '{printf ", %.4f USD left of the budget", $2 / 1000000}')
+      echo "$i. $name, $market page: $model answered$left"
+      i=$((i + 1))
+    done <<EOF
+$products
+EOF
+  done
+}
+
+# protection NAME on|off: one control of seed/controls.yaml, the check of a studio of protections/studios.yaml or the stop
+# of protections/pauses.yaml switched in Gravitee, and deployed. `protection all on|off` for every protection, never the
+# stop; alone, which are on
+protection() {
+  curl -s -X "$([ $# -eq 0 ] && echo GET || echo POST)" "$PROTECTIONS_URL/protections${1:+/$1}${2:+/$2}" \
+    -H "X-Admin-Token: $ADMIN_TOKEN" || echo "The protections service does not answer: start the playground again"
+}
+
+# reset-demo: the demo as it starts, one line for each thing put back
+reset_demo() {
+  echo "Starting the demo again:"
+  _call "The store" POST "$STORE_URL/admin/reset" || return
+  echo "  The store: orders, refunds, help desk conversations and catalog as at the start"
+  _call "The relay" POST "$RELAY_URL/admin/anthropic/state" '{"state": "up"}' || return
+  _call "The relay" POST "$RELAY_URL/admin/ollama/state" '{"state": "up"}' || return
+  echo "  Anthropic and the on-prem model: both answer"
+  _call "The protections service" POST "$PROTECTIONS_URL/protections/all/on" || return
+  _call "The protections service" POST "$PROTECTIONS_URL/protections/kill-switch/off" || return
+  echo "  Every protection: on. The store assistant: started again if it was stopped"
+  # after its access is back: the store assistant starts again on its next check
+  _call "The store assistant" POST "$ASSISTANT_URL/admin/reset" || return
+  echo "  The store assistant: release 1.4.0, running, with nothing answered yet"
+  _call "LibreChat" POST "$ASSISTANT_RESET_URL" || return
+  echo "  The assistants in LibreChat: no conversations"
+  _call "The protections service" POST "$PROTECTIONS_URL/counters/reset" || return
+  echo "  Budgets and quotas: full again"
+}
+
+"$@"

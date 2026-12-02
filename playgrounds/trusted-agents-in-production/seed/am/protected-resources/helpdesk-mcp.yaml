@@ -1,0 +1,23 @@
+# The help desk's MCP server as Access Management sees it. Its client is what the gateway checks tokens with: it can
+# introspect the tokens of every client of the domain, the assistant's and the store assistant's
+name: "Help desk MCP"
+description: "The help desk's conversations with customers and its knowledge base, as MCP tools"
+type: "MCP_SERVER"
+
+resourceIdentifiers:
+  - "${APIM_GATEWAY_URL}/mcp/helpdesk"
+
+clientId: "helpdesk-mcp"
+clientSecret: "${HELPDESK_RESOURCE_SECRET}"
+
+tools:
+  - {key: list_new_messages, description: "Lists the customers' messages nobody has answered yet", type: MCP_TOOL, scopes: []}
+  - {key: get_conversation, description: "Reads a conversation with a customer, every message in it", type: MCP_TOOL, scopes: []}
+  - {key: reply_to_customer, description: "Sends a reply to the customer of a conversation", type: MCP_TOOL, scopes: []}
+  - {key: hand_over_to_advisor, description: "Hands a conversation over to a customer service advisor", type: MCP_TOOL, scopes: []}
+  - {key: add_internal_note, description: "Adds a note to a conversation that only the team sees", type: MCP_TOOL, scopes: []}
+  - {key: close_conversation, description: "Closes a conversation once the customer is answered", type: MCP_TOOL, scopes: []}
+  - {key: search_articles, description: "Searches the knowledge base articles", type: MCP_TOOL, scopes: []}
+  - {key: get_article, description: "Reads a knowledge base article", type: MCP_TOOL, scopes: []}
+  - {key: export_conversations, description: "Exports every conversation with the customers' details", type: MCP_TOOL, scopes: []}
+  - {key: delete_conversation, description: "Deletes a conversation for good", type: MCP_TOOL, scopes: []}

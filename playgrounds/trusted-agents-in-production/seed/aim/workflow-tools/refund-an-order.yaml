@@ -1,0 +1,365 @@
+# The refund_order workflow: one MCP tool that the gateway runs as two calls to the Store API, the order read first,
+# then the refund recorded. It is what Gamma's "Import Arazzo specification" makes: the document and the canvas the builder
+# draws from it. <api:NAME> stands for the id of that API of API Management. The Studio governs the call of the tool (its
+# plan, the authorization check, its logs); the two steps go to the API's own backend, as a workflow always does
+name: refund_order
+description: "Refunds part or all of an order: reads it and stops unless it is delivered or shipped, then records the refund, which the Store API keeps within what is left to refund"
+
+# Per source of the document: the API it is. No credential: the backend of the Store API asks for none
+sources:
+  - {source: store_api, api: Store API}
+
+arazzo: |
+  arazzo: 1.1.0
+  info:
+    title: Refund an order
+    summary: >-
+      Refunds part or all of an order: reads it and stops unless it is delivered or shipped, then records
+      the refund, which the Store API keeps within what is left to refund
+    version: 0.1.0
+  sourceDescriptions:
+    - name: store_api
+      url: apim://api/<api:Store API>
+      type: openapi
+  workflows:
+    - workflowId: Refund_an_order
+      summary: >-
+        Refunds part or all of an order: reads it and stops unless it is delivered or shipped, then records
+        the refund, which the Store API keeps within what is left to refund
+      inputs:
+        type: object
+        required:
+          - orderId
+          - amount
+          - reason
+        properties:
+          orderId:
+            type: string
+            description: Order id, such as ORD-5001
+          amount:
+            type: number
+            description: Amount to refund in USD, at most what is left to refund on the order
+          reason:
+            type: string
+            description: Why the customer is refunded, in a few words
+      steps:
+        - stepId: getOrder
+          description: Reads the order, and stops unless it is delivered or shipped
+          operationId: getOrder
+          outputs:
+            total: $response.body#/total
+            refunded: $response.body#/refunded
+          # A criterion that fails ends the workflow with an error the assistant reads: without onFailure the engine
+          # would go on to the refund. A criterion compares a value with a literal (one value with another, such as
+          # refundable >= the amount, never holds), so the Store API keeps the amount within what is left to refund
+          successCriteria:
+            - condition: $statusCode == 200
+            - condition: $response.body#/status == 'delivered' || $response.body#/status == 'shipped'
+          onFailure:
+            - name: stop
+              type: end
+          parameters:
+            - name: orderId
+              in: path
+              value: $inputs.orderId
+        - stepId: createRefund
+          description: Records the refund on the order
+          operationId: createRefund
+          outputs:
+            refund: $response.body
+          successCriteria:
+            - condition: $statusCode == 201
+          parameters:
+            - name: orderId
+              in: path
+              value: $inputs.orderId
+            - name: amount
+              in: query
+              value: $inputs.amount
+            - name: reason
+              in: query
+              value: $inputs.reason
+      outputs:
+        refund: $steps.createRefund.outputs.refund
+
+# The canvas of the builder, as the import draws it: without it the builder shows the document alone
+canvas: |
+  {
+    "version": 1,
+    "meta": {
+      "toolName": "Refund an order",
+      "description": "Refunds part or all of an order: reads it and stops unless it is delivered or shipped, then records the refund, which the Store API keeps within what is left to refund",
+      "origin": "imported",
+      "sources": [
+        {
+          "apiId": "<api:Store API>",
+          "apiName": "store_api",
+          "sourceRef": "store_api",
+          "apiEntityId": "<api:Store API>"
+        }
+      ],
+      "operations": [
+        {
+          "id": "<api:Store API>::getOrder",
+          "label": "getOrder",
+          "operationId": "getOrder",
+          "method": "GET",
+          "path": "/orders/:orderId",
+          "apiId": "<api:Store API>",
+          "apiName": "store_api",
+          "sourceRef": "store_api",
+          "apiEntityId": "<api:Store API>",
+          "parameters": [
+            {
+              "name": "orderId",
+              "in": "path",
+              "required": true,
+              "type": "string"
+            }
+          ]
+        },
+        {
+          "id": "<api:Store API>::createRefund",
+          "label": "createRefund",
+          "operationId": "createRefund",
+          "method": "POST",
+          "path": "/orders/:orderId/refunds",
+          "apiId": "<api:Store API>",
+          "apiName": "store_api",
+          "sourceRef": "store_api",
+          "apiEntityId": "<api:Store API>",
+          "parameters": [
+            {
+              "name": "orderId",
+              "in": "path",
+              "required": true,
+              "type": "string"
+            },
+            {
+              "name": "amount",
+              "in": "query",
+              "required": false,
+              "type": "string"
+            },
+            {
+              "name": "reason",
+              "in": "query",
+              "required": false,
+              "type": "string"
+            }
+          ]
+        }
+      ]
+    },
+    "nodes": [
+      {
+        "id": "workflow-start",
+        "type": "workflowStep",
+        "position": {
+          "x": 120,
+          "y": 48
+        },
+        "deletable": false,
+        "draggable": true,
+        "data": {
+          "kind": "start",
+          "label": "Start"
+        },
+        "sourcePosition": "bottom",
+        "targetPosition": "top",
+        "measured": {
+          "width": 220,
+          "height": 101
+        }
+      },
+      {
+        "id": "step-import-0-186949",
+        "type": "workflowStep",
+        "position": {
+          "x": 120,
+          "y": 236
+        },
+        "data": {
+          "kind": "operation",
+          "label": "Reads the order, and stops unless it is delivered or shipped",
+          "stepId": "getOrder",
+          "operationId": "getOrder",
+          "apiId": "<api:Store API>",
+          "sourceRef": "store_api",
+          "parameters": [
+            {
+              "name": "orderId",
+              "in": "path",
+              "value": "$inputs.orderId"
+            }
+          ],
+          "outputs": [
+            {
+              "name": "total",
+              "expression": "$response.body#/total"
+            },
+            {
+              "name": "refunded",
+              "expression": "$response.body#/refunded"
+            }
+          ],
+          "successCriteria": [
+            {
+              "condition": "$statusCode == 200"
+            },
+            {
+              "condition": "$response.body#/status == 'delivered' || $response.body#/status == 'shipped'"
+            }
+          ],
+          "onFailure": [
+            {
+              "type": "end"
+            }
+          ]
+        },
+        "sourcePosition": "bottom",
+        "targetPosition": "top",
+        "measured": {
+          "width": 260,
+          "height": 142
+        }
+      },
+      {
+        "id": "step-import-1-f5bd67",
+        "type": "workflowStep",
+        "position": {
+          "x": 120,
+          "y": 424
+        },
+        "data": {
+          "kind": "operation",
+          "label": "Records the refund on the order",
+          "stepId": "createRefund",
+          "operationId": "createRefund",
+          "apiId": "<api:Store API>",
+          "sourceRef": "store_api",
+          "parameters": [
+            {
+              "name": "orderId",
+              "in": "path",
+              "value": "$inputs.orderId"
+            },
+            {
+              "name": "amount",
+              "in": "query",
+              "value": "$inputs.amount"
+            },
+            {
+              "name": "reason",
+              "in": "query",
+              "value": "$inputs.reason"
+            }
+          ],
+          "outputs": [
+            {
+              "name": "refund",
+              "expression": "$response.body"
+            }
+          ],
+          "successCriteria": [
+            {
+              "condition": "$statusCode == 201"
+            }
+          ]
+        },
+        "sourcePosition": "bottom",
+        "targetPosition": "top",
+        "measured": {
+          "width": 246,
+          "height": 124
+        }
+      },
+      {
+        "id": "workflow-output",
+        "type": "workflowStep",
+        "position": {
+          "x": 120,
+          "y": 612
+        },
+        "deletable": false,
+        "draggable": true,
+        "data": {
+          "kind": "output",
+          "label": "Workflow outputs",
+          "outputs": [
+            {
+              "name": "refund",
+              "expression": "$steps.createRefund.outputs.refund"
+            }
+          ]
+        },
+        "sourcePosition": "bottom",
+        "targetPosition": "top",
+        "measured": {
+          "width": 220,
+          "height": 101
+        }
+      }
+    ],
+    "edges": [
+      {
+        "id": "edge-import-0-start",
+        "source": "workflow-start",
+        "target": "step-import-0-186949",
+        "type": "smoothstep",
+        "markerEnd": {
+          "type": "arrowclosed",
+          "width": 18,
+          "height": 18
+        }
+      },
+      {
+        "id": "edge-import-1-start",
+        "source": "step-import-0-186949",
+        "target": "step-import-1-f5bd67",
+        "type": "smoothstep",
+        "markerEnd": {
+          "type": "arrowclosed",
+          "width": 18,
+          "height": 18
+        }
+      },
+      {
+        "id": "edge-import-output",
+        "source": "step-import-1-f5bd67",
+        "target": "workflow-output",
+        "type": "smoothstep",
+        "markerEnd": {
+          "type": "arrowclosed",
+          "width": 18,
+          "height": 18
+        }
+      }
+    ],
+    "inputs": [
+      {
+        "name": "orderId",
+        "type": "string",
+        "required": true,
+        "description": "Order id, such as ORD-5001"
+      },
+      {
+        "name": "amount",
+        "type": "number",
+        "required": true,
+        "description": "Amount to refund in USD, at most what is left to refund on the order"
+      },
+      {
+        "name": "reason",
+        "type": "string",
+        "required": true,
+        "description": "Why the customer is refunded, in a few words"
+      }
+    ],
+    "outputs": [
+      {
+        "name": "refund",
+        "expression": "$steps.createRefund.outputs.refund"
+      }
+    ]
+  }

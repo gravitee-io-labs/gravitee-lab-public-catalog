@@ -1,0 +1,6 @@
+# The key the MCP Studio sends to the Store API (upstreamAuth of the Studio): nothing else holds it
+subscriptions:
+  - application: MCP Studios
+    api: Store API
+    plan: MCP Studios
+    apiKey: "${STORE_TOOL_KEY}"

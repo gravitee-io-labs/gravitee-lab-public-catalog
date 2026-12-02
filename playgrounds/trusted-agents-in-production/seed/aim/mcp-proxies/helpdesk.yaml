@@ -1,0 +1,98 @@
+# The help desk's own MCP server behind the gateway, as it is: one entry point with the company's sign-in, a subscription
+# for each application that calls it, a rate limit, and the tools each caller may see and call
+server: Helpdesk
+
+# What the Automation API takes, as it gives it back: the introspection path is the one beneath the issuer
+automation:
+  hrid: helpdesk-mcp-proxy
+  entityId: mcp-proxy.helpdesk
+  name: Help desk MCP
+  description: The help desk's tools for the AI assistant and the store assistant, each limited to what it may use
+  contextPath: /mcp/helpdesk
+  mode: PROXY
+  proxy:
+    serverUrl: ${STORE_URL}/helpdesk/mcp
+  state: STARTED
+  identityProviders:
+    - name: company-am
+      type: OAUTH2_GENERIC
+      issuerUrl: ${AM_GATEWAY_URL}/tap   # as the gateway reaches Access Management to check a token: the provider has one address
+      introspectionEndpoint: /oauth/introspect
+      introspectionEndpointMethod: POST
+      userInfoEndpoint: /userinfo       # the platform stores this default: an update without it is refused as a different provider
+      clientId: helpdesk-mcp
+      clientSecret: "${HELPDESK_RESOURCE_SECRET}"
+  plans:
+    - name: Company accounts
+      security: {type: OAUTH2, provider: company-am}
+  flows:
+    - name: Rate limit
+      selectors: [{type: MCP, methods: [tools/call]}]
+      request:
+        - name: 60 calls a minute per caller
+          description: Lets each person or agent make 60 tool calls a minute, a limit the company sets on its gateway
+          policy: rate-limit
+          configuration:
+            addHeaders: true
+            rate:
+              limit: 60
+              periodTime: 1
+              periodTimeUnit: MINUTES
+              # Everyone signed in to the assistant shares its subscription: the key counts each person, or the agent, on
+              # its own (the token's subject, which the sign-in step sets)
+              key: "{#context.attributes['gravitee.attribute.user']}"
+
+    - name: Tools by caller
+      selectors: [{type: MCP, methods: [tools/list, tools/call]}]
+      request:
+        - name: Tools by caller
+          description: "The store assistant reads, answers and hands over; the AI assistant also notes, closes and reads the articles; nobody exports or deletes conversations"
+          policy: mcp-acl
+          configuration:
+            authorizations:
+              - condition: "{#context.attributes['oauth.client_id'] == 'store-assistant'}"   # the application the token was given to
+                authorizedFeatures:
+                  - {type: TOOLS, methods: [TOOLS_LIST, TOOLS_CALL], patternType: LITERAL, patternValue: list_new_messages}
+                  - {type: TOOLS, methods: [TOOLS_LIST, TOOLS_CALL], patternType: LITERAL, patternValue: get_conversation}
+                  - {type: TOOLS, methods: [TOOLS_LIST, TOOLS_CALL], patternType: LITERAL, patternValue: reply_to_customer}
+                  - {type: TOOLS, methods: [TOOLS_LIST, TOOLS_CALL], patternType: LITERAL, patternValue: hand_over_to_advisor}
+              - condition: "{#context.attributes['oauth.client_id'] == 'ai-assistant'}"
+                authorizedFeatures:
+                  - {type: TOOLS, methods: [TOOLS_LIST, TOOLS_CALL], patternType: LITERAL, patternValue: list_new_messages}
+                  - {type: TOOLS, methods: [TOOLS_LIST, TOOLS_CALL], patternType: LITERAL, patternValue: get_conversation}
+                  - {type: TOOLS, methods: [TOOLS_LIST, TOOLS_CALL], patternType: LITERAL, patternValue: reply_to_customer}
+                  - {type: TOOLS, methods: [TOOLS_LIST, TOOLS_CALL], patternType: LITERAL, patternValue: hand_over_to_advisor}
+                  - {type: TOOLS, methods: [TOOLS_LIST, TOOLS_CALL], patternType: LITERAL, patternValue: add_internal_note}
+                  - {type: TOOLS, methods: [TOOLS_LIST, TOOLS_CALL], patternType: LITERAL, patternValue: close_conversation}
+                  - {type: TOOLS, methods: [TOOLS_LIST, TOOLS_CALL], patternType: LITERAL, patternValue: search_articles}
+                  - {type: TOOLS, methods: [TOOLS_LIST, TOOLS_CALL], patternType: LITERAL, patternValue: get_article}
+
+# What the Automation API cannot carry, set on the proxy after it
+securityConfiguration:                  # keys merged into the security of a plan, by plan name
+  Company accounts:
+    requireSubscription: true           # a valid token alone is not enough: its application must be subscribed, so the logs name it
+    propagateAuthHeader: false          # the company's tokens stay at the gateway and never reach the help desk's server
+    extractPayload: false               # the steps read what the sign-in sets itself: the client id and the subject
+
+# Its subscriptions, of the AI assistant and of the store assistant, are their own access as agents, in aim/agents: the
+# plan finds each by the client id of the token
+
+responseTemplates:                      # what a client reads when the rate limit refuses: a JSON-RPC error, which an MCP client shows
+  RATE_LIMIT_TOO_MANY_REQUESTS:
+    "*/*":
+      statusCode: 429
+      headers: {Content-Type: application/json}
+      body: '{"jsonrpc":"2.0","id":null,"error":{"code":-32029,"message":"Too many tool calls: the company''s AI gateway allows each caller 60 help desk tool calls a minute"}}'
+
+readTimeout: 60000                      # a call that waits for a tool outlives the 10 s default
+
+analytics:                              # what the gateway records: the calls with their payloads, and as traces
+  logging:
+    mode: {entrypoint: true, endpoint: true}
+    phase: {request: true, response: true}
+    content: {headers: false, payload: true}   # no headers: they hold the bearer token of the caller
+  tracing: {enabled: true, verbose: true}
+  otelLogs: {enabled: true}
+
+supportedProtocolVersions: ["2025-11-25", "2026-07-28"]    # what clients may speak
+endpointProtocolVersions: ["2025-11-25"]                   # what the gateway speaks to the server

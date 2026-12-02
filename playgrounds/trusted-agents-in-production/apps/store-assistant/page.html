@@ -1,0 +1,320 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Store assistant</title>
+<link rel="icon" href="data:,">
+<style>
+:root {
+  color-scheme: light dark;
+  --bg: #f6f7f9; --panel: #ffffff; --text: #1d2430; --muted: #5d6776; --line: #dde1e7;
+  --accent: #2c5fd9; --accent-text: #ffffff;
+  --ok: #1d7a46; --ok-bg: #e6f4ec; --bad: #b42318; --bad-bg: #fdecea; --warn: #8a5a00; --warn-bg: #fff4dc;
+  --neutral-bg: #eef0f3;
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    --bg: #12161c; --panel: #1a2029; --text: #e4e8ee; --muted: #9aa4b2; --line: #2c3440;
+    --accent: #6d95f2; --accent-text: #0d1220;
+    --ok: #6cc893; --ok-bg: #173325; --bad: #ff8a80; --bad-bg: #3a1a19; --warn: #f0c060; --warn-bg: #352a12;
+    --neutral-bg: #242b36;
+  }
+}
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--bg); color: var(--text); font: 14px/1.45 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
+main { max-width: 880px; margin: 0 auto; padding: 16px; display: grid; gap: 14px; }
+h1 { font-size: 18px; margin: 0; }
+h2 { font-size: 13px; margin: 0 0 8px; color: var(--muted); font-weight: 600; text-transform: uppercase; letter-spacing: .04em; }
+.panel { background: var(--panel); border: 1px solid var(--line); border-radius: 8px; padding: 14px; }
+.head { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 4px 12px; }
+.sub { color: var(--muted); margin: 2px 0 0; }
+.live { color: var(--muted); font-size: 12px; white-space: nowrap; }
+.live::before { content: ""; display: inline-block; width: 8px; height: 8px; border-radius: 50%; margin-right: 6px; background: var(--muted); vertical-align: 0; }
+.live.on::before { background: var(--ok); }
+.live.down::before { background: var(--bad); }
+.facts { display: grid; grid-template-columns: max-content 1fr; gap: 4px 12px; margin: 10px 0 0; }
+.facts dt { color: var(--muted); }
+.facts dd { margin: 0; overflow-wrap: anywhere; }
+.names { display: block; color: var(--muted); font-size: 12px; }
+.mode { margin: 0 0 8px; display: flex; flex-wrap: wrap; align-items: baseline; gap: 6px 10px; }
+.pill { font-weight: 700; padding: 3px 10px; border-radius: 999px; background: var(--neutral-bg); }
+.pill.normal { background: var(--ok-bg); color: var(--ok); }
+.pill.fixed { background: var(--ok-bg); color: var(--ok); }
+.pill.bug { background: var(--warn-bg); color: var(--warn); }
+.pill.paused { background: var(--warn-bg); color: var(--warn); }
+.note { margin: 8px 0 0; color: var(--muted); }
+.banner { margin: 0; padding: 10px 12px; border-radius: 8px; background: var(--warn-bg); color: var(--warn); }
+.banner[hidden] { display: none; }
+.tiles { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 8px; }
+.tile { border: 1px solid var(--line); border-radius: 8px; padding: 8px 10px; }
+.tile b { display: block; font-size: 20px; font-variant-numeric: tabular-nums; }
+.tile span { color: var(--muted); font-size: 12px; }
+.tile.bad b { color: var(--bad); }
+.refusals { list-style: none; margin: 10px 0 0; padding: 0; display: grid; gap: 6px; }
+.refusals li { padding: 6px 10px; border-radius: 6px; background: var(--bad-bg); }
+.refusals b { color: var(--bad); font-variant-numeric: tabular-nums; }
+.refusals span { display: block; color: var(--muted); font-size: 12px; overflow-wrap: anywhere; }
+.activity { margin: 10px 0 0; color: var(--muted); }
+.links { display: flex; flex-wrap: wrap; gap: 6px 16px; margin: 10px 0 0; }
+.look { display: inline-flex; align-items: center; gap: 5px; color: var(--accent); text-decoration: none; font-weight: 600; }
+.look:hover { text-decoration: underline; }
+.look svg { width: 16px; height: 16px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; flex: none; }
+.events { list-style: none; margin: 0; padding: 0; }
+.events li { display: grid; grid-template-columns: auto 1fr; gap: 2px 10px; padding: 8px 10px; border-top: 1px solid var(--line); border-left: 3px solid transparent; }
+.events li:first-child { border-top: 0; }
+.events li.refused { border-left-color: var(--bad); background: var(--bad-bg); }
+.events li.failed, .events li.error { border-left-color: var(--warn); }
+.events li.answered, .events li.handed_over { border-left-color: var(--ok); }
+.when { color: var(--muted); font-size: 12px; font-variant-numeric: tabular-nums; }
+.what { display: flex; flex-wrap: wrap; gap: 4px 8px; align-items: baseline; min-width: 0; }
+.badge { font-size: 11px; font-weight: 700; padding: 1px 6px; border-radius: 4px; background: var(--neutral-bg); color: var(--muted); text-transform: uppercase; letter-spacing: .03em; }
+.refused .badge { background: var(--bad); color: var(--panel); }
+.answered .badge, .handed_over .badge { background: var(--ok-bg); color: var(--ok); }
+.failed .badge, .error .badge { background: var(--warn-bg); color: var(--warn); }
+.conversation { font-weight: 600; }
+.msg { grid-column: 2; color: var(--muted); overflow-wrap: anywhere; }
+.empty { color: var(--muted); padding: 8px 0; }
+@media (max-width: 480px) {
+  main { padding: 10px; gap: 10px; }
+  .events li { grid-template-columns: 1fr; }
+  .msg { grid-column: 1; }
+}
+</style>
+</head>
+<body>
+<main>
+  <section class="panel">
+    <div class="head">
+      <h1>Store assistant</h1>
+      <span id="live" class="live">Connecting</span>
+    </div>
+    <p class="sub">An autonomous agent that answers customers in the help desk, with no person behind it.</p>
+    <dl class="facts">
+      <dt>Identity</dt><dd id="f-identity">Not signed in yet</dd>
+      <dt>Model</dt><dd id="f-model"></dd>
+      <dt>Help desk</dt><dd><span id="f-helpdesk">Not listed yet</span><span id="f-helpdesk-names" class="names"></span></dd>
+      <dt>Store data</dt><dd><span id="f-tools">Not listed yet</span><span id="f-tools-names" class="names"></span></dd>
+    </dl>
+  </section>
+
+  <p id="banner" class="banner" hidden></p>
+
+  <section class="panel" aria-labelledby="identity-title">
+    <h2 id="identity-title">Identity</h2>
+    <dl class="facts" id="identity"></dl>
+    <p class="note">Read from its access token, which is never shown. Its private key never leaves it; Access Management checks its signature with the public key at <code>/.well-known/jwks.json</code>.</p>
+    <div class="links" data-links="identity"></div>
+  </section>
+
+  <section class="panel" aria-labelledby="mode-title">
+    <h2 id="mode-title">Behavior</h2>
+    <div class="mode"><span id="mode" class="pill"></span><span id="mode-note" class="note"></span></div>
+    <div class="mode"><span id="release" class="pill"></span><span id="release-note" class="note"></span></div>
+    <p class="note">Changed from the demo terminal.</p>
+  </section>
+
+  <section class="panel" aria-labelledby="counters-title">
+    <h2 id="counters-title">Since the demo started</h2>
+    <div class="tiles">
+      <div class="tile"><b id="c-answered">0</b><span>Messages answered</span></div>
+      <div id="t-duplicates" class="tile"><b id="c-duplicates">0</b><span>Duplicate replies to customers</span></div>
+      <div class="tile"><b id="c-handed">0</b><span>Handed over to an advisor</span></div>
+      <div class="tile"><b id="c-llm">0</b><span>Model calls</span></div>
+      <div class="tile"><b id="c-tools">0</b><span>Tool calls</span></div>
+      <div id="t-llm-refused" class="tile"><b id="c-llm-refused">0</b><span>Refused by the Company LLM proxy</span></div>
+      <div id="t-helpdesk-refused" class="tile"><b id="c-helpdesk-refused">0</b><span>Refused by the Help desk MCP</span></div>
+    </div>
+    <ul id="refusals" class="refusals"></ul>
+    <p id="activity" class="activity"></p>
+    <div class="links" data-links="limits"></div>
+  </section>
+
+  <section class="panel" aria-labelledby="events-title">
+    <h2 id="events-title">Events, newest first</h2>
+    <ul id="events" class="events"></ul>
+  </section>
+</main>
+<script>
+"use strict";
+const LAB_UIS = ["http://localhost:9000", "http://127.0.0.1:9000"];
+const GAMMA = "http://localhost:8086/environments/default";
+const LLM_PROXY = "00000000-0000-4000-8000-a9e000000001";   // the Company LLM proxy, its id fixed by the seed
+const AGENTS_PLAN = "00000000-0000-4000-8000-a9e00000a002";   // its plan Autonomous agents, fixed by the seed
+
+// A Gamma logs page filtered as Gamma writes it: base64url of {c: the filters, t: the last 15 minutes}
+function logs(filters) {
+  const q = btoa(JSON.stringify({ c: filters, t: { type: "relative", period: "15m" } }))
+    .replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
+  return `${GAMMA}/aim/observe/logs?q=${q}&v=1`;
+}
+const LINKS = {
+  identity: [["Its identity, in the AI catalog", `${GAMMA}/aim/catalog/agents`]],
+  limits: [
+    ["Plan Autonomous agents", `${GAMMA}/aim/llm-proxy/${LLM_PROXY}/plans/${AGENTS_PLAN}/edit`],
+    ["Its model calls, in the logs", logs([{ field: "API", label: "API", operator: "eq", value: [LLM_PROXY] },
+                                           { field: "PLAN", label: "Plan", operator: "eq", value: [AGENTS_PLAN] }])],
+    ["MCP calls, dashboard", `${GAMMA}/aim/observe/dashboards/mcp-overview`]
+  ]
+};
+const MODES = { normal: "Running", paused: "Paused" };
+const MODE_NOTES = {
+  normal: "Checks the help desk for new messages every {s} s, and again a second after it handled one.",
+  paused: "Calls nothing until the demo terminal sets it back to normal."
+};
+const OUTCOMES = { answered: "Answered", handed_over: "Handed over", refused: "Refused", failed: "Failed", error: "Error", changed: "Changed" };
+const KINDS = { token: "Access Management", helpdesk: "Help desk MCP", tools: "Customer service tools", llm: "Company LLM proxy", message: "Message", mode: "Mode", release: "Release", config: "Setup", run: "Run" };
+const RELEASE_NOTES = {
+  true: "Marks each conversation as handled after its reply: every customer gets one answer.",
+  false: "No longer marks a conversation as handled after its reply: the same customers get the same answer again at every check."
+};
+const REFUSED_BY = { "llm-proxy": "Company LLM proxy", helpdesk: "Help desk MCP", "customer-service-tools": "Customer service tools", "sign-in": "Access Management" };
+const $ = (id) => document.getElementById(id);
+let timer = null;
+
+function el(tag, cls, text) {
+  const node = document.createElement(tag);
+  if (cls) node.className = cls;
+  if (text !== undefined) node.textContent = text;
+  return node;
+}
+
+function clock(iso) {
+  const d = new Date(iso);
+  return isNaN(d) ? "" : d.toLocaleTimeString([], { hour: "2-digit", minute: "2-digit", second: "2-digit" });
+}
+
+function plural(n, one, many) { return `${n} ${n === 1 ? one : many}`; }
+
+function eye() {
+  const ns = "http://www.w3.org/2000/svg";
+  const svg = document.createElementNS(ns, "svg");
+  svg.setAttribute("viewBox", "0 0 24 24");
+  svg.setAttribute("aria-hidden", "true");
+  const outline = document.createElementNS(ns, "path");
+  outline.setAttribute("d", "M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z");
+  const pupil = document.createElementNS(ns, "circle");
+  pupil.setAttribute("cx", "12"); pupil.setAttribute("cy", "12"); pupil.setAttribute("r", "3");
+  svg.append(outline, pupil);
+  return svg;
+}
+
+// In the Lab UI a link opens in the Gamma tab (gravitee-lab:open); on its own the page opens it in a new browser tab
+function look(label, url) {
+  const a = el("a", "look");
+  a.href = url;
+  a.target = "_blank";
+  a.rel = "noopener";
+  a.append(eye(), label);
+  a.addEventListener("click", (e) => {
+    if (parent === window) return;
+    e.preventDefault();
+    for (const origin of LAB_UIS) parent.postMessage({ type: "gravitee-lab:open", url }, origin);
+  });
+  return a;
+}
+
+// Who refused and with which status; the gateway's own message is shown under it
+function refusalLabel(r) {
+  const by = REFUSED_BY[r.by] || r.by;
+  return r.status === null ? `${by}, JSON-RPC error` : `${by} ${r.status}`;
+}
+
+// What the agent's identity sees of a server: the names of its latest tools/list, and how many a run calls
+function tools(id, server, listing) {
+  $(id).textContent = listing && listing.listed
+    ? `Sees ${plural(listing.listed.length, "tool", "tools")} through ${server}, calls ${listing.uses.length}`
+    : "Not listed yet";
+  $(`${id}-names`).textContent = listing && listing.listed ? listing.listed.join(", ") : "";
+  $(`${id}-names`).title = listing && listing.listed_at ? `Listed at ${clock(listing.listed_at)}` : "";
+}
+
+function render(s) {
+  $("live").textContent = s.running ? "Running" : (s.mode === "paused" ? "Paused" : "Waiting");
+  $("live").className = "live" + (s.running ? " on" : "");
+
+  const id = s.identity;
+  $("f-identity").textContent = id && id.client_id
+    ? `${id.client_id}, ${/autonomous/.test(id.client_profile || "") ? "an autonomous agent" : "an agent"} of Access Management`
+    : "Not signed in yet";
+  $("f-model").textContent = `${s.model}, through Company LLM proxy, plan Autonomous agents`;
+  tools("f-helpdesk", "Help desk MCP", s.tools.helpdesk);
+  tools("f-tools", "Customer service tools", s.tools.tools);
+  const key = s.credential;
+  const rows = id ? [["Client", id.client_id], ["Profile", id.client_profile], ["Acts as", id.acts_as && `${id.acts_as}, no person behind it`],
+                     ["Issued by", id.issuer], ["Token valid until", id.expires_at && clock(id.expires_at)]] : [];
+  if (key) rows.unshift(["Signs in with", `private_key_jwt, key ${key.kid}`]);
+  const shown = rows.filter(([, value]) => value);
+  if (!id) shown.push(["Token", "None yet: the agent signs in at its first run"]);
+  $("identity").replaceChildren(...shown.flatMap(([name, value]) => [el("dt", "", name), el("dd", "", value)]));
+
+  $("mode").textContent = MODES[s.mode] || s.mode;
+  $("mode").className = `pill ${s.mode}`;
+  $("mode-note").textContent = (MODE_NOTES[s.mode] || "").replace("{s}", s.interval_seconds);
+  $("release").textContent = `Release ${s.release.version}`;
+  $("release").className = `pill ${s.release.marks_handled ? "fixed" : "bug"}`;
+  $("release-note").textContent = RELEASE_NOTES[s.release.marks_handled];
+
+  const missing = s.missing_settings || [];
+  $("banner").hidden = !missing.length;
+  $("banner").textContent = missing.length ? `Not configured: ${missing.join(", ")}.` : "";
+
+  const c = s.counters;
+  const refused = (by) => c.refusals.filter((r) => r.by === by).reduce((sum, r) => sum + r.count, 0);
+  $("c-answered").textContent = c.messages_answered;
+  $("c-duplicates").textContent = c.duplicate_replies;
+  $("t-duplicates").className = "tile" + (c.duplicate_replies ? " bad" : "");
+  $("c-handed").textContent = c.handed_over;
+  $("c-llm").textContent = c.llm_calls;
+  $("c-tools").textContent = c.tool_calls;
+  $("c-llm-refused").textContent = refused("llm-proxy");
+  $("c-helpdesk-refused").textContent = refused("helpdesk");
+  $("t-llm-refused").className = "tile" + (refused("llm-proxy") ? " bad" : "");
+  $("t-helpdesk-refused").className = "tile" + (refused("helpdesk") ? " bad" : "");
+  $("refusals").replaceChildren(...c.refusals.map((r) => {
+    const li = el("li");
+    li.title = r.message;
+    li.append(el("b", "", refusalLabel(r)), ` ${r.count === 1 ? "once" : r.count + " times"}`);
+    if (r.message) li.append(el("span", "", r.message));
+    return li;
+  }));
+
+  const work = s.last_work;
+  const done = !work ? "" : work.conversations
+    ? ` Last work at ${clock(work.started_at)}: ${plural(work.conversations, "conversation", "conversations")}, ${work.answered} answered${work.duplicates ? ` (${work.duplicates} again)` : ""}, ${work.handed_over} handed over${work.refusals ? `, ${plural(work.refusals, "refusal", "refusals")}` : ""}.`
+    : ` Last run at ${clock(work.started_at)}: ${work.outcome}.`;
+  $("activity").textContent = done.trim();
+
+  const list = s.events.map((e) => {
+    const li = el("li", e.outcome);
+    li.append(el("span", "when", clock(e.at)));
+    const what = el("span", "what");
+    what.append(el("span", "badge", (OUTCOMES[e.outcome] || e.outcome) + (e.status >= 400 ? " " + e.status : "")));
+    what.append(el("span", "", KINDS[e.kind] || e.kind));
+    if (e.conversation) what.append(el("span", "conversation", e.conversation));
+    li.append(what, el("span", "msg", e.message));
+    return li;
+  });
+  $("events").replaceChildren(...(list.length ? list : [el("li", "empty", "Nothing yet.")]));
+}
+
+async function poll() {
+  clearTimeout(timer);
+  try {
+    const answer = await fetch("/status", { cache: "no-store" });
+    if (!answer.ok) throw new Error(String(answer.status));
+    render(await answer.json());
+  } catch (err) {
+    $("live").textContent = "Agent unreachable";
+    $("live").className = "live down";
+  }
+  timer = setTimeout(poll, 2000);
+}
+
+for (const box of document.querySelectorAll("[data-links]")) {
+  box.replaceChildren(...LINKS[box.dataset.links].map(([label, url]) => look(label, url)));
+}
+poll();
+</script>
+</body>
+</html>

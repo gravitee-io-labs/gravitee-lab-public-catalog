@@ -1,0 +1,12 @@
+# The key of an API key plan is the one its caller already has: the seed never prints it. The agents' subscriptions, the AI
+# assistant's and the store assistant's, are their own access, in aim/agents
+subscriptions:
+  - application: Claude Code, Ethan Brooks
+    api: Company LLM proxy
+    plan: Developer tools
+    apiKey: "${ETHAN_KEY}"
+
+  - application: Marketing catalog app
+    api: Company LLM proxy
+    plan: Team apps
+    apiKey: "${MARKETING_KEY}"

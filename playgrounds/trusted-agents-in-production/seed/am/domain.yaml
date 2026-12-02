@@ -1,0 +1,54 @@
+name: tap
+description: "The store's employees and its agents: who signs in to the AI assistant, and the identity of each agent"
+
+# Sent as is to PATCH /domains/{id}
+settings:
+  oidc:
+    clientRegistrationSettings:      # a new domain refuses http and localhost redirect URIs, and the assistant is on localhost
+      allowLocalhostRedirectUri: true
+      allowHttpSchemeRedirectUri: true
+  # A new domain has token exchange off. The agents act for a person and never as one: delegation only
+  tokenExchangeSettings:
+    enabled: true
+    allowDelegation: true
+    allowImpersonation: false
+    maxDelegationDepth: 25
+
+users:
+  - username: sarah@store.test
+    email: sarah@store.test
+    firstName: Sarah
+    lastName: Mitchell
+    password: "${TRUSTED_AGENTS_IN_PRODUCTION_PASSWORD}"
+    additionalInformation:
+      name: Sarah Mitchell
+  - username: david@store.test
+    email: david@store.test
+    firstName: David
+    lastName: Kim
+    password: "${TRUSTED_AGENTS_IN_PRODUCTION_PASSWORD}"
+    additionalInformation:
+      name: David Kim
+  - username: ethan@store.test
+    email: ethan@store.test
+    firstName: Ethan
+    lastName: Brooks
+    password: "${TRUSTED_AGENTS_IN_PRODUCTION_PASSWORD}"
+    additionalInformation:
+      name: Ethan Brooks
+
+# The teams: the LLM proxy picks a model by team, and the authorization policies give each team its models and tools.
+# Authorization Management syncs them with their members
+groups:
+  - name: Employees
+    description: Everyone in the company
+    members: [sarah@store.test, david@store.test, ethan@store.test]
+  - name: Customer Service
+    description: Answers customers about their orders, deliveries, returns and refunds
+    members: [sarah@store.test]
+  - name: Marketing
+    description: Writes the product pages of the catalog and runs the promotions
+    members: [david@store.test]
+  - name: Engineering
+    description: Builds and runs the store's website and its systems
+    members: [ethan@store.test]

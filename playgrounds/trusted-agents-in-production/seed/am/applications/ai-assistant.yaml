@@ -1,0 +1,41 @@
+# The AI assistant every employee signs in to (LibreChat here: any client that speaks OpenID Connect and MCP would
+# do). A WEB application, not one of type agent: LibreChat keeps a person signed in with a refresh token, which Access
+# Management gives to no agent. The token it gets names the person, their teams and, in client_id, this application; it
+# sends that token to the LLM proxy, which picks the model by team, and to the MCP Studios, whose authorization check reads
+# both. Its client id is the identity of the agent AI assistant in the AI catalog (seed/aim/agents/ai-assistant.yaml),
+# whose gateway application the plans find by it
+name: "AI assistant"
+description: "The store's AI assistant: each employee signs in, and it acts with the rights of the person signed in"
+type: "WEB"
+
+clientId: "ai-assistant"
+clientSecret: "${TRUSTED_AGENTS_IN_PRODUCTION_ASSISTANT_SECRET}"
+
+# Where Access Management sends a person back once signed in
+redirectUris:
+  - "${ASSISTANT_URL}/oauth/openid/callback"
+
+scopes:
+  - openid
+  - profile
+  - email
+  - offline_access                   # the refresh token
+
+skipConsent: true
+
+oauth:
+  grantTypes:
+    - "authorization_code"
+    - "refresh_token"
+  responseTypes:
+    - "code"
+  tokenEndpointAuthMethod: client_secret_post   # how LibreChat sends its secret to the token endpoint
+  # A working day: LibreChat renews a person's token only after a call fails with it, so with a shorter lifetime the first
+  # call after it ends fails once in front of the person
+  tokenValidity: {accessToken: 28800, idToken: 28800, refreshToken: 86400}
+  tokenCustomClaims:
+    # Who the person is and which teams they belong to: the LLM proxy and the authorization policies read them
+    - claimName: "username"
+      claimValue: "{#context.attributes['user']['username']}"
+    - claimName: "groups"
+      claimValue: "{#context.attributes['user']['groups']}"

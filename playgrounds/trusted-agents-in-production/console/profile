@@ -1,0 +1,25 @@
+# The demo terminal: sh reads this file at its start (ENV). Each command runs ./commands anew, so a terminal left open
+# runs the version of the playground in place, not the one it started with
+alias outage='sh /console/commands outage' restore='sh /console/commands restore' \
+  warm-onprem='sh /console/commands warm_onprem' new-messages='sh /console/commands new_messages' \
+  assistant-release='sh /console/commands assistant_release' \
+  assistant-rollback='sh /console/commands assistant_rollback' \
+  product-pages='sh /console/commands product_pages' protection='sh /console/commands protection' \
+  reset-demo='sh /console/commands reset_demo'
+
+PS1='demo $ '
+cat <<'EOF'
+Demo terminal: the world around the gateway
+  outage anthropic|onprem   a provider stops answering
+  restore anthropic|onprem  it answers again
+  warm-onprem               loads the on-prem model
+  new-messages              customers write to the help desk
+  assistant-release         store assistant 1.5.0 ships
+  assistant-rollback        it goes back to 1.4.0
+  product-pages [N]         the Marketing catalog batch, N pages
+  protection                which protections are on
+  protection NAME on|off    switches one, and deploys it
+  reset-demo                everything back to the start
+Claude Code is ready for Ethan: type claude. It reaches the
+models through the Company LLM proxy, with his own key.
+EOF

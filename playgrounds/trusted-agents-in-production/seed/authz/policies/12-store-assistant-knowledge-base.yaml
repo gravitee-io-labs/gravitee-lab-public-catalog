@@ -1,0 +1,26 @@
+# The store assistant, on its own identity, reads the knowledge base of the help desk to answer a customer
+name: The store assistant reads the knowledge base
+kind: GLOBAL
+status: DEPLOYED
+policy: |
+  @id("The store assistant reads the knowledge base")
+  // Policy: The store assistant reads the knowledge base
+  // Target: Helpdesk
+
+  permit (
+    principal,
+    action == Action::"helpdesk.search_articles",
+    resource == MCPTool::"helpdesk.search_articles"
+  )
+  when {
+    context has agent && context.agent == AgentIdentity::"<agent:store-assistant>"
+  };
+
+  permit (
+    principal,
+    action == Action::"helpdesk.get_article",
+    resource == MCPTool::"helpdesk.get_article"
+  )
+  when {
+    context has agent && context.agent == AgentIdentity::"<agent:store-assistant>"
+  };

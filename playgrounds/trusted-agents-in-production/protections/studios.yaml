@@ -1,0 +1,10 @@
+# The checks of an MCP Studio the chapters switch on: steps of a flow of a studio of seed/aim/studios, enabled while the
+# check is on, disabled while it is off, then deployed. They are kept here, apart from seed/controls.yaml, because the
+# seed's controls switch the steps of an API or an MCP proxy, and no studio's. The seed makes each studio with its check
+# on and never switches it after: reset-demo switches it on, with every protection
+
+user-rights:                        # chapter 1: any employee changes a product page through the AI assistant while the check is off
+  studio: Marketing tools
+  flow: FGA Authorization           # the flow the platform writes when the studio's authorization check is turned on
+  steps:
+    request: [Fine-Grained Authorization]

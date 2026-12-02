@@ -1,0 +1,7 @@
+# The stop of an agent, as its Stop agent button does in the AI catalog: the platform pauses every subscription of its
+# application (on), and Start agent resumes them (off). Kept here, apart from seed/controls.yaml, because it is no
+# protection the demo starts with: the store assistant runs, and the presenter stops it in section 5. `protection all`
+# never touches it, and reset-demo starts it again.
+
+kill-switch:                        # the store assistant: its access to the model, the help desk and the order tools
+  agent: Store assistant

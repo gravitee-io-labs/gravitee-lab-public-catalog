@@ -1,0 +1,6 @@
+/* 03 Data in and out: a call the gateway let through unchecked (before a protection) on a quiet chip, and what the
+   system got, on up to three balanced lines: the values in red before, [REDACTED] after */
+.screen-data .chip.plain { background: var(--surface-3); color: var(--text-2); }
+.screen-data .gate.plain { border-color: var(--border); }
+.screen-data .sys .got { white-space: normal; text-wrap: balance; }
+.screen-data .sys .got .mark-mask { font-size: 1em; }

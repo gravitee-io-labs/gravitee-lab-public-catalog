@@ -1,0 +1,24 @@
+# Every employee uses Claude Haiku, both versions, and the alias standard, the child of both: the platform team moves
+# standard from one to the other (chapter 2), and the right does not move with it. A model no policy names is refused, so
+# a new one reaches no one until a policy opens it. The LLM proxy asks on every prompt of the Employees plan, with the
+# person, invoke and the model asked for (or the tier that routing chose for auto)
+name: Employees use Claude Haiku
+kind: GLOBAL
+type: MODEL
+status: DEPLOYED
+policy: |
+  @id("Employees use Claude Haiku")
+  // Policy: Employees use Claude Haiku
+  // Target: Claude Haiku 4.5, Claude Haiku 5.5
+
+  permit (
+    principal in Group::"<group:Employees>",
+    action == Action::"invoke",
+    resource in Model::"claude-haiku-4-5"
+  );
+
+  permit (
+    principal in Group::"<group:Employees>",
+    action == Action::"invoke",
+    resource in Model::"claude-haiku-5-5"
+  );

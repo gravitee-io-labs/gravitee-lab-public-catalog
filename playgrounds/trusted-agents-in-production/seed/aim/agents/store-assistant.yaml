@@ -1,0 +1,21 @@
+# The store assistant in the AI catalog: built in-house, it serves no A2A card, so it is an entry made by hand (Add agents >
+# Custom agent), with the person who answers for it and its risk. Its identity is its application of Access Management
+# (seed/am/applications/store-assistant.yaml), and the platform makes its gateway application from it, named after the agent
+entityId: store-assistant
+source: Custom                         # the catalog's source of what is entered by hand
+definition:
+  name: Store assistant
+  description: Answers customers' messages in the help desk on its own (where is my order, delivery times, how to return) and hands refund requests over to an advisor
+sponsor: {user: rachel}                       # Rachel Adams, customer service manager: accountable for what it does
+metadata:
+  riskClassification: limited          # it talks to customers and reads their orders, never moves money
+
+identity:
+  clientId: store-assistant
+
+# What it may reach: the model through the Company LLM proxy, the help desk through its MCP proxy, and the order tools of
+# Customer service tools. Its kill switch pauses all three (protections/pauses.yaml)
+access:
+  - {api: Company LLM proxy, plan: Autonomous agents}
+  - {mcpProxy: Help desk MCP, plan: Company accounts}
+  - {studio: Customer service tools, plan: Company accounts}

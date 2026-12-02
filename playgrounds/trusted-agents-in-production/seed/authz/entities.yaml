@@ -1,0 +1,33 @@
+# What the policies are about. The users, the groups and the agents come from Access Management, and the MCP servers and the
+# models from the AI catalog, as "Import from AI Catalog" brings them: Helpdesk and Catalog with their tools
+# (helpdesk.search_articles, the id a studio sends as the resource of a call to a server's tool), and the five models of
+# the LLM proxy
+sync: access-management
+catalog:
+  mcp-servers: [Helpdesk, Catalog]
+  models: [claude-haiku-4-5, claude-haiku-5-5, claude-sonnet-5-5, claude-opus-5-5, on-prem-model]
+
+# What the catalog does not hold under the names the gateway sends
+source: local
+entities:
+  # The aliases of the LLM proxy, which the gateway sends as the model asked for: each is a child of the model it names, so
+  # that a policy on a model covers its alias. standard is a child of both Claude Haiku versions, as the platform team moves
+  # it from one to the other. The on-prem model that answers standard during an outage is the gateway's failover, not a
+  # right: the aliases are not its children
+  - {type: Model, id: standard, parents: [[Model, claude-haiku-4-5], [Model, claude-haiku-5-5]], attributes: {_displayName: standard}}
+  - {type: Model, id: advanced, parents: [[Model, claude-sonnet-5-5]], attributes: {_displayName: advanced}}
+  - {type: Model, id: premium, parents: [[Model, claude-opus-5-5]], attributes: {_displayName: premium}}
+  - {type: Model, id: on-prem, parents: [[Model, on-prem-model]], attributes: {_displayName: on-prem}}
+  # What a person does with a model, for the action of a policy on the AI Models page
+  - {type: Action, id: invoke, attributes: {_displayName: invoke}}
+  # The Store API's tools and the refund workflow, by the names the callers see: the catalog lists the API's tools under
+  # other names, and "Import from AI Catalog" brings only the tools of an MCP server. Their server is the Customer service
+  # tools studio that serves them, so that a policy on them has one MCP server as its target, like one on Helpdesk
+  - {type: MCPServer, id: customer-service, attributes: {_displayName: Customer service tools}}
+  - {type: MCPTool, id: get_customer, parents: [[MCPServer, customer-service]], attributes: {_displayName: get_customer}}
+  - {type: MCPTool, id: list_customer_orders, parents: [[MCPServer, customer-service]], attributes: {_displayName: list_customer_orders}}
+  - {type: MCPTool, id: get_order, parents: [[MCPServer, customer-service]], attributes: {_displayName: get_order}}
+  - {type: MCPTool, id: get_order_history, parents: [[MCPServer, customer-service]], attributes: {_displayName: get_order_history}}
+  - {type: MCPTool, id: get_tracking, parents: [[MCPServer, customer-service]], attributes: {_displayName: get_tracking}}
+  - {type: MCPTool, id: list_refunds, parents: [[MCPServer, customer-service]], attributes: {_displayName: list_refunds}}
+  - {type: MCPTool, id: refund_order, parents: [[MCPServer, customer-service]], attributes: {_displayName: refund_order}}

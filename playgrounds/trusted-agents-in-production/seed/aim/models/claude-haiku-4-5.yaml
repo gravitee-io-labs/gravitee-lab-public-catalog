@@ -1,0 +1,12 @@
+# Claude Haiku 4.5 in the AI catalog, as the AI Models page shows it. Written by llm_proxy.py
+entityId: claude-haiku-4-5
+source: Anthropic
+definition:
+  name: Claude Haiku 4.5
+  queryName: "claude-haiku-4-5"          # what the gateway sends to Anthropic
+  provider: anthropic
+  family: claude
+  contextWindow: 200000
+  capabilities: ["text", "reasoning", "function-calling"]
+  pricing: {"inputPer1M": 1, "outputPer1M": 5, "cacheReadPer1M": 0.1, "currency": "USD"}   # USD per million tokens
+  description: "The previous Claude Haiku: everyday questions and drafts, for every employee"

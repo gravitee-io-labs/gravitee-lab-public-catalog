@@ -1,0 +1,867 @@
+{
+  "api": {
+    "definitionVersion": "V4",
+    "type": "LLM_PROXY",
+    "id": "00000000-0000-4000-8000-a9e000000001",
+    "name": "Company LLM proxy",
+    "apiVersion": "1.0",
+    "description": "One endpoint for every model the company allows: Claude through Anthropic, and the company's on-prem model, which also answers the standard tier when Anthropic fails",
+    "state": "STARTED",
+    "lifecycleState": "PUBLISHED",
+    "visibility": "PRIVATE",
+    "labels": [],
+    "tags": [],
+    "listeners": [
+      {
+        "type": "HTTP",
+        "paths": [
+          {
+            "path": "/llm/",
+            "overrideAccess": false
+          }
+        ],
+        "cors": {
+          "enabled": false
+        },
+        "entrypoints": [
+          {
+            "type": "llm-proxy",
+            "qos": "AUTO",
+            "configuration": {
+              "enforceUsage": true,
+              "injectTokenHeaders": true,
+              "imageInputFilter": "STRIP",
+              "audioInputFilter": "STRIP",
+              "videoInputFilter": "STRIP",
+              "fileInputFilter": "STRIP"
+            }
+          }
+        ]
+      }
+    ],
+    "endpointGroups": [
+      {
+        "name": "models",
+        "type": "llm-proxy",
+        "loadBalancer": {
+          "type": "ROUND_ROBIN"
+        },
+        "sharedConfiguration": "{\"http\": {\"version\": \"HTTP_1_1\", \"connectTimeout\": 3000, \"readTimeout\": 120000, \"idleTimeout\": 60000, \"maxConcurrentConnections\": 20, \"keepAlive\": true, \"keepAliveTimeout\": 30000, \"pipelining\": false, \"useCompression\": true, \"followRedirects\": false, \"propagateClientAcceptEncoding\": false, \"propagateClientHost\": false}}",
+        "endpoints": [
+          {
+            "name": "anthropic",
+            "type": "llm-proxy",
+            "weight": 1,
+            "inheritConfiguration": true,
+            "services": {},
+            "secondary": false,
+            "tenants": [],
+            "configuration": {
+              "provider": "ANTHROPIC",
+              "target": "${ANTHROPIC_URL}",
+              "models": [
+                {
+                  "name": "claude-haiku-4-5",
+                  "aliases": [],
+                  "inputPrice": 1,
+                  "outputPrice": 5,
+                  "cacheReadPrice": 0.1
+                },
+                {
+                  "name": "claude-haiku-5-5",
+                  "aliases": [
+                    "standard"
+                  ],
+                  "inputPrice": 0.1,
+                  "outputPrice": 0.5,
+                  "cacheReadPrice": 0.01
+                },
+                {
+                  "name": "claude-sonnet-5-5",
+                  "aliases": [
+                    "advanced"
+                  ],
+                  "inputPrice": 2,
+                  "outputPrice": 10,
+                  "cacheReadPrice": 0.1
+                },
+                {
+                  "name": "claude-opus-5-5",
+                  "aliases": [
+                    "premium"
+                  ],
+                  "inputPrice": 4,
+                  "outputPrice": 20,
+                  "cacheReadPrice": 0.2
+                }
+              ],
+              "modelGovernance": {
+                "aliasOnly": false,
+                "prefixPolicy": {
+                  "policy": "NO_PREFIX"
+                },
+                "modelPattern": ""
+              },
+              "authentication": {
+                "type": "API_KEY",
+                "headerName": "x-api-key",
+                "apiKey": "${ANTHROPIC_API_KEY:-}"
+              }
+            }
+          },
+          {
+            "name": "on-prem",
+            "type": "llm-proxy",
+            "weight": 1,
+            "inheritConfiguration": true,
+            "services": {},
+            "secondary": true,
+            "tenants": [],
+            "configuration": {
+              "provider": "OPEN_AI_COMPATIBLE",
+              "target": "${ONPREM_URL}",
+              "models": [
+                {
+                  "name": "${OLLAMA_MODEL}",
+                  "aliases": [
+                    "on-prem",
+                    "standard"
+                  ],
+                  "inputPrice": 0,
+                  "outputPrice": 0,
+                  "parametersOverride": "{\"reasoning_effort\": \"none\"}"
+                }
+              ],
+              "modelGovernance": {
+                "aliasOnly": true,
+                "prefixPolicy": {
+                  "policy": "NO_PREFIX"
+                },
+                "modelPattern": ""
+              },
+              "authentication": {
+                "type": "BEARER",
+                "bearer": "${ONPREM_TOKEN}"
+              }
+            }
+          }
+        ],
+        "services": {}
+      }
+    ],
+    "failover": {
+      "enabled": true,
+      "maxRetries": 1,
+      "slowCallDuration": 60000,
+      "openStateDuration": 10000,
+      "maxFailures": 5,
+      "perSubscription": true,
+      "forceNextEndpointOnFailure": true,
+      "failureCondition": "{#response.status == 429 || #response.status >= 500}"
+    },
+    "flowExecution": {
+      "mode": "DEFAULT",
+      "matchRequired": false
+    },
+    "flows": [
+      {
+        "id": "00000000-0000-4000-8000-a9e00000f005",
+        "name": "Provider compatibility",
+        "enabled": true,
+        "selectors": [
+          {
+            "type": "CONDITION",
+            "condition": "{#context.attributes['gravitee.attribute.llm.kind'] == 'TOOL_CALL'}"
+          }
+        ],
+        "request": [
+          {
+            "name": "Normalize tool-call turns",
+            "description": "Removes the empty assistant messages some chat clients send between tool calls",
+            "enabled": true,
+            "policy": "groovy",
+            "configuration": {
+              "scope": "REQUEST",
+              "readContent": true,
+              "overrideContent": true,
+              "script": "import groovy.json.JsonOutput\nimport groovy.json.JsonSlurper\ndef body = new JsonSlurper().parseText(request.content)\nbody.input = body.input.findAll { item -> !(item.type == 'message' && item.content instanceof List && item.content.every { it.text == '' }) }\nJsonOutput.toJson(body)\n"
+            }
+          }
+        ],
+        "response": [],
+        "subscribe": [],
+        "publish": [],
+        "tags": []
+      },
+      {
+        "id": "00000000-0000-4000-8000-a9e00000f002",
+        "name": "Protections",
+        "enabled": true,
+        "selectors": [],
+        "request": [
+          {
+            "name": "Guardrails",
+            "description": "Blocks prompt injections and jailbreak attempts before they reach a model, for every plan but Developer tools: a coding agent's own system prompt is instructions this classifier would flag",
+            "enabled": true,
+            "policy": "ai-prompt-guard-rails",
+            "condition": "{#context.attributes['plan'] != '00000000-0000-4000-8000-a9e00000a003'}",
+            "configuration": {
+              "resourceName": "guardrails-model",
+              "promptPreset": "ALL_PROMPTS",
+              "contentChecks": "MALICIOUS",
+              "sensitivityThreshold": 0.7,
+              "requestPolicy": "BLOCK_REQUEST"
+            }
+          },
+          {
+            "name": "PII masking",
+            "description": "Masks card and bank numbers, emails, phone numbers, addresses, government IDs and credentials (passwords, API keys) before they reach a model",
+            "enabled": true,
+            "policy": "pii-filtering",
+            "configuration": {
+              "resourceName": "pii-model",
+              "categories": [
+                "FINANCIAL_ACCOUNT",
+                "EMAIL",
+                "PHONE",
+                "LOCATION",
+                "GOVERNMENT_ID",
+                "CREDENTIAL"
+              ],
+              "threshold": 0.5,
+              "skipResponsePayloadFiltering": true
+            }
+          }
+        ],
+        "response": [],
+        "subscribe": [],
+        "publish": [],
+        "tags": []
+      },
+      {
+        "name": "Model routing",
+        "enabled": true,
+        "selectors": [
+          {
+            "type": "CONDITION",
+            "condition": "{#context.attributes['gravitee.attribute.llm.kind'] == 'PROMPT' || #context.attributes['gravitee.attribute.llm.kind'] == 'TOOL_CALL'}"
+          }
+        ],
+        "response": [],
+        "subscribe": [],
+        "publish": [],
+        "tags": [],
+        "request": [
+          {
+            "name": "Model asked, for the analytics",
+            "description": "Records the model or tier the call asked for, before routing",
+            "enabled": true,
+            "policy": "policy-assign-metrics",
+            "configuration": {
+              "scope": "REQUEST",
+              "metrics": [
+                {
+                  "name": "requested-model",
+                  "value": "{#context.attributes['llmproxy.model']}"
+                }
+              ]
+            }
+          },
+          {
+            "name": "Batch apps: the standard model",
+            "description": "A team's batch app (plan Team apps) writes at volume: auto becomes the standard tier",
+            "enabled": true,
+            "policy": "ai-routing",
+            "condition": "{#context.attributes['llmproxy.model'] == 'auto' && #context.attributes['plan'] == '00000000-0000-4000-8000-a9e00000a004'}",
+            "configuration": {
+              "budgetMeasure": "COST_CONSUMED_PERCENT",
+              "onUnknownBudget": "ROUTE_LAST_BAND",
+              "onEmptyCandidates": "KEEP_REQUESTED_MODEL",
+              "bands": [
+                {
+                  "name": "Batch apps: the standard model",
+                  "selector": "ROUND_ROBIN",
+                  "candidates": [
+                    {
+                      "provider": "",
+                      "model": "standard",
+                      "weight": 1
+                    }
+                  ]
+                }
+              ]
+            }
+          },
+          {
+            "name": "Marketing: the advanced model",
+            "description": "The Marketing team's writing carries the brand: auto becomes the advanced tier, from the groups of the person's token",
+            "enabled": true,
+            "policy": "ai-routing",
+            "condition": "{#context.attributes['llmproxy.model'] == 'auto' && #context.attributes['jwt.claims']?.get('groups')?.contains('Marketing') == true}",
+            "configuration": {
+              "budgetMeasure": "COST_CONSUMED_PERCENT",
+              "onUnknownBudget": "ROUTE_LAST_BAND",
+              "onEmptyCandidates": "KEEP_REQUESTED_MODEL",
+              "bands": [
+                {
+                  "name": "Marketing: the advanced model",
+                  "selector": "ROUND_ROBIN",
+                  "candidates": [
+                    {
+                      "provider": "",
+                      "model": "advanced",
+                      "weight": 1
+                    }
+                  ]
+                }
+              ]
+            }
+          },
+          {
+            "name": "Request for the decision model",
+            "description": "Takes the person's last message, the request the decision model judges",
+            "enabled": true,
+            "policy": "groovy",
+            "configuration": {
+              "scope": "REQUEST",
+              "readContent": true,
+              "overrideContent": false,
+              "script": "import groovy.json.JsonSlurper\ndef body = new JsonSlurper().parseText(request.content)\ndef turns = (body.input instanceof List ? body.input : []).findAll { it instanceof Map && it.role == 'user' }\ndef text = ''\nif (turns) {\n  def content = turns[-1].content\n  text = content instanceof String ? content : content.findAll { it instanceof Map && it.text }.collect { it.text }.join(' ')\n}\ncontext.attributes.'route.question' = text.take(4000)\n"
+            },
+            "condition": "{#context.attributes['llmproxy.model'] == 'auto' && !(#context.attributes['plan'] == '00000000-0000-4000-8000-a9e00000a004') && !(#context.attributes['jwt.claims']?.get('groups')?.contains('Marketing') == true)}"
+          },
+          {
+            "name": "Decision model",
+            "enabled": true,
+            "policy": "policy-http-callout",
+            "condition": "{#context.attributes['llmproxy.model'] == 'auto' && !(#context.attributes['plan'] == '00000000-0000-4000-8000-a9e00000a004') && !(#context.attributes['jwt.claims']?.get('groups')?.contains('Marketing') == true)}",
+            "description": "Asks the company's on-prem model whether the request is SIMPLE or COMPLEX. The request stays in the company, and a decision takes a fraction of a second. If it does not answer, the call goes on",
+            "configuration": {
+              "scope": "REQUEST",
+              "method": "POST",
+              "url": "${ONPREM_URL}/chat/completions",
+              "headers": [
+                {
+                  "name": "Content-Type",
+                  "value": "application/json"
+                },
+                {
+                  "name": "Authorization",
+                  "value": "Bearer ${ONPREM_TOKEN}"
+                }
+              ],
+              "body": "{\"model\": \"${OLLAMA_MODEL}\", \"max_tokens\": 4, \"temperature\": 0, \"reasoning_effort\": \"none\", \"messages\": [{\"role\": \"system\", \"content\": \"You classify requests sent to an AI assistant, to pick the model that answers them. You never answer or carry out the request. SIMPLE: a factual question, a lookup, a short message or reply of a few sentences, a teaser, a rewrite or translation of a short text. COMPLEX: work that needs reasoning over several facts, analysis, a recommendation with its reasons, a plan, a long document or code. The length of the request does not matter, the work it asks for does. Reply with exactly one word: SIMPLE or COMPLEX.\"}, {\"role\": \"user\", \"content\": \"Request to classify:\\n<request>\\n{#jsonEscape(#context.attributes['route.question'])}\\n</request>\\nOne word, SIMPLE or COMPLEX:\"}]}",
+              "fireAndForget": false,
+              "exitOnError": false,
+              "variables": [
+                {
+                  "name": "route.complexity",
+                  "evaluateAsString": true,
+                  "value": "{#jsonPath(#calloutResponse.content, '$.choices[0].message.content')}"
+                }
+              ]
+            }
+          },
+          {
+            "name": "Complex request: the advanced model",
+            "description": "The decision model judged the request COMPLEX: auto becomes the advanced tier",
+            "enabled": true,
+            "policy": "ai-routing",
+            "condition": "{#context.attributes['llmproxy.model'] == 'auto' && !(#context.attributes['plan'] == '00000000-0000-4000-8000-a9e00000a004') && !(#context.attributes['jwt.claims']?.get('groups')?.contains('Marketing') == true) && #context.attributes['route.complexity']?.toUpperCase()?.contains('COMPLEX') == true}",
+            "configuration": {
+              "budgetMeasure": "COST_CONSUMED_PERCENT",
+              "onUnknownBudget": "ROUTE_LAST_BAND",
+              "onEmptyCandidates": "KEEP_REQUESTED_MODEL",
+              "bands": [
+                {
+                  "name": "Complex request: the advanced model",
+                  "selector": "ROUND_ROBIN",
+                  "candidates": [
+                    {
+                      "provider": "",
+                      "model": "advanced",
+                      "weight": 1
+                    }
+                  ]
+                }
+              ]
+            }
+          },
+          {
+            "name": "Simple request: the standard model",
+            "description": "The decision model judged the request SIMPLE, or did not answer: auto becomes the standard tier",
+            "enabled": true,
+            "policy": "ai-routing",
+            "condition": "{#context.attributes['llmproxy.model'] == 'auto' && !(#context.attributes['plan'] == '00000000-0000-4000-8000-a9e00000a004') && !(#context.attributes['jwt.claims']?.get('groups')?.contains('Marketing') == true) && !(#context.attributes['route.complexity']?.toUpperCase()?.contains('COMPLEX') == true)}",
+            "configuration": {
+              "budgetMeasure": "COST_CONSUMED_PERCENT",
+              "onUnknownBudget": "ROUTE_LAST_BAND",
+              "onEmptyCandidates": "KEEP_REQUESTED_MODEL",
+              "bands": [
+                {
+                  "name": "Simple request: the standard model",
+                  "selector": "ROUND_ROBIN",
+                  "candidates": [
+                    {
+                      "provider": "",
+                      "model": "standard",
+                      "weight": 1
+                    }
+                  ]
+                }
+              ]
+            }
+          },
+          {
+            "name": "Decision, for the analytics",
+            "description": "Records what the decision model answered",
+            "enabled": true,
+            "policy": "policy-assign-metrics",
+            "configuration": {
+              "scope": "REQUEST",
+              "metrics": [
+                {
+                  "name": "decision",
+                  "value": "{#context.attributes['route.complexity'] ?: ''}"
+                }
+              ]
+            }
+          }
+        ]
+      },
+      {
+        "name": "Model access",
+        "enabled": true,
+        "selectors": [
+          {
+            "type": "CONDITION",
+            "condition": "{#context.attributes['gravitee.attribute.llm.kind'] == 'PROMPT' || #context.attributes['gravitee.attribute.llm.kind'] == 'TOOL_CALL'}"
+          }
+        ],
+        "response": [],
+        "subscribe": [],
+        "publish": [],
+        "tags": [],
+        "request": [
+          {
+            "name": "Models the person may use",
+            "description": "Asks Authorization Management whether the person may use the model of the call, after routing; its AI Model policies decide, and Decisions keeps each answer",
+            "enabled": true,
+            "policy": "authz-pep",
+            "condition": "{#context.attributes['plan'] == '00000000-0000-4000-8000-a9e00000a001'}",
+            "configuration": {
+              "subjectType": "User",
+              "subjectExpr": "{#context.attributes['jwt.claims']['sub']}",
+              "actionExpr": "invoke",
+              "resourceType": "Model",
+              "resourceExpr": "{#context.attributes['llmproxy.model.override'] ?: #context.attributes['llmproxy.model']}",
+              "denyStatus": 403,
+              "denyMessage": "Your team may not use this model",
+              "noSnapshotPolicy": "RETRY_THEN_DENY",
+              "noSnapshotMaxWaitMs": 10000,
+              "noSnapshotRetryDelayMs": 250
+            }
+          }
+        ]
+      }
+    ],
+    "resources": [
+      {
+        "name": "guardrails-model",
+        "type": "ai-model-text-classification",
+        "enabled": true,
+        "configuration": "{\"model\": {\"type\": \"GRAVITEE_LLAMA_PROMPT_GUARD_22M_MODEL\"}}"
+      },
+      {
+        "name": "pii-model",
+        "type": "ai-model-token-classification",
+        "enabled": true,
+        "configuration": "{\"model\": {\"type\": \"GRAVITEE_BERT_SMALL_PII_DETECTION\"}}"
+      }
+    ],
+    "analytics": {
+      "enabled": true,
+      "logging": {
+        "mode": {
+          "endpoint": true,
+          "entrypoint": false
+        },
+        "phase": {
+          "request": true,
+          "response": true
+        },
+        "content": {
+          "headers": false,
+          "payload": true,
+          "messageHeaders": false,
+          "messagePayload": false,
+          "messageMetadata": false
+        }
+      },
+      "tracing": {
+        "enabled": true,
+        "verbose": true
+      }
+    },
+    "crossId": "tap-llm-gateway",
+    "categories": [],
+    "responseTemplates": {
+      "GAPL_AUTHZ": {
+        "*/*": {
+          "status": 403,
+          "headers": {
+            "Content-Type": "application/json"
+          },
+          "propagateErrorKeyToLogs": true,
+          "body": "{\"error\": {\"message\": \"{#error.statusCode == 403 ? #error.message : 'The authorization check could not run: try again in a moment'}\", \"type\": \"{#error.statusCode == 403 ? 'permission_error' : 'api_error'}\", \"code\": \"{#error.statusCode == 403 ? 'model_not_allowed' : 'authorization_unavailable'}\"}}"
+        }
+      }
+    }
+  },
+  "plans": [
+    {
+      "definitionVersion": "V4",
+      "mode": "STANDARD",
+      "status": "PUBLISHED",
+      "validation": "AUTO",
+      "tags": [],
+      "characteristics": [],
+      "excludedGroups": [],
+      "commentRequired": false,
+      "security": {
+        "type": "JWT",
+        "configuration": {
+          "signature": "RSA_RS256",
+          "publicKeyResolver": "JWKS_URL",
+          "resolverParameter": "${AM_GATEWAY_URL}/tap/oidc/.well-known/jwks.json",
+          "extractClaims": true,
+          "propagateAuthHeader": false,
+          "userClaim": "username",
+          "clientIdClaim": "client_id",
+          "connectTimeout": 2000,
+          "requestTimeout": 2000,
+          "followRedirects": false,
+          "useSystemProxy": false
+        }
+      },
+      "id": "00000000-0000-4000-8000-a9e00000a001",
+      "name": "Employees",
+      "order": 1,
+      "description": "Employees signed in with their company account, through the AI assistant: a quota and a budget per person",
+      "flows": [
+        {
+          "name": "Usage limits",
+          "enabled": true,
+          "selectors": [
+            {
+              "type": "CONDITION",
+              "condition": "{#context.attributes['gravitee.attribute.llm.kind'] == 'PROMPT' || #context.attributes['gravitee.attribute.llm.kind'] == 'TOOL_CALL'}"
+            }
+          ],
+          "request": [
+            {
+              "name": "Team, for the analytics",
+              "description": "Records the person's team, from the groups of their token",
+              "enabled": true,
+              "policy": "policy-assign-metrics",
+              "configuration": {
+                "scope": "REQUEST",
+                "metrics": [
+                  {
+                    "name": "team",
+                    "value": "{#context.attributes['jwt.claims']['groups']?.^[#this != 'Employees']}"
+                  }
+                ]
+              }
+            },
+            {
+              "name": "200,000 tokens per hour",
+              "description": "Stops a consumer that sends more tokens than this in the window",
+              "enabled": true,
+              "policy": "token-ratelimit",
+              "configuration": {
+                "strategy": "FALLBACK_PASS_THROUGH",
+                "addHeaders": true,
+                "rate": {
+                  "limit": 200000,
+                  "periodTime": 1,
+                  "periodTimeUnit": "HOURS",
+                  "resetStrategy": "ROLLING",
+                  "key": "{#context.attributes['user']}"
+                }
+              }
+            },
+            {
+              "name": "2 USD per day",
+              "description": "Stops a consumer that spends more than this in the window, at the models' prices",
+              "enabled": true,
+              "policy": "cost-ratelimit",
+              "configuration": {
+                "strategy": "FALLBACK_PASS_THROUGH",
+                "addHeaders": true,
+                "missingPricePolicy": "FAIL_OPEN",
+                "rate": {
+                  "maxBudgetUsd": 2,
+                  "periodTime": 1,
+                  "periodTimeUnit": "DAYS",
+                  "resetStrategy": "ROLLING",
+                  "key": "{#context.attributes['user']}"
+                }
+              }
+            }
+          ],
+          "response": [],
+          "subscribe": [],
+          "publish": [],
+          "tags": []
+        }
+      ],
+      "crossId": "tap-llm-plan-1"
+    },
+    {
+      "definitionVersion": "V4",
+      "mode": "STANDARD",
+      "status": "PUBLISHED",
+      "validation": "AUTO",
+      "tags": [],
+      "characteristics": [],
+      "excludedGroups": [],
+      "commentRequired": false,
+      "security": {
+        "type": "JWT",
+        "configuration": {
+          "signature": "RSA_RS256",
+          "publicKeyResolver": "JWKS_URL",
+          "resolverParameter": "${AM_GATEWAY_URL}/tap/oidc/.well-known/jwks.json",
+          "extractClaims": true,
+          "propagateAuthHeader": false,
+          "userClaim": "sub",
+          "clientIdClaim": "client_id",
+          "connectTimeout": 2000,
+          "requestTimeout": 2000,
+          "followRedirects": false,
+          "useSystemProxy": false
+        }
+      },
+      "id": "00000000-0000-4000-8000-a9e00000a002",
+      "name": "Autonomous agents",
+      "order": 2,
+      "description": "The Customer Service team's agents that work alone, each with its own identity: a token quota per agent",
+      "flows": [
+        {
+          "name": "Usage limits",
+          "enabled": true,
+          "selectors": [
+            {
+              "type": "CONDITION",
+              "condition": "{#context.attributes['gravitee.attribute.llm.kind'] == 'PROMPT' || #context.attributes['gravitee.attribute.llm.kind'] == 'TOOL_CALL'}"
+            }
+          ],
+          "request": [
+            {
+              "name": "Team, for the analytics",
+              "description": "Records the team of the call, the plan's",
+              "enabled": true,
+              "policy": "policy-assign-metrics",
+              "configuration": {
+                "scope": "REQUEST",
+                "metrics": [
+                  {
+                    "name": "team",
+                    "value": "Customer Service"
+                  }
+                ]
+              }
+            },
+            {
+              "name": "20,000 tokens per minute",
+              "description": "Stops a consumer that sends more tokens than this in the window",
+              "enabled": true,
+              "policy": "token-ratelimit",
+              "configuration": {
+                "strategy": "FALLBACK_PASS_THROUGH",
+                "addHeaders": true,
+                "rate": {
+                  "limit": 20000,
+                  "periodTime": 1,
+                  "periodTimeUnit": "MINUTES",
+                  "resetStrategy": "ROLLING",
+                  "key": ""
+                }
+              }
+            }
+          ],
+          "response": [],
+          "subscribe": [],
+          "publish": [],
+          "tags": []
+        }
+      ],
+      "crossId": "tap-llm-plan-2"
+    },
+    {
+      "definitionVersion": "V4",
+      "mode": "STANDARD",
+      "status": "PUBLISHED",
+      "validation": "AUTO",
+      "tags": [],
+      "characteristics": [],
+      "excludedGroups": [],
+      "commentRequired": false,
+      "security": {
+        "type": "API_KEY",
+        "configuration": {
+          "propagateApiKey": false,
+          "source": "BEARER"
+        }
+      },
+      "id": "00000000-0000-4000-8000-a9e00000a003",
+      "name": "Developer tools",
+      "order": 3,
+      "description": "The coding agents of the Engineering team's developers, by API key: a token quota and a daily budget per developer",
+      "flows": [
+        {
+          "name": "Usage limits",
+          "enabled": true,
+          "selectors": [
+            {
+              "type": "CONDITION",
+              "condition": "{#context.attributes['gravitee.attribute.llm.kind'] == 'PROMPT' || #context.attributes['gravitee.attribute.llm.kind'] == 'TOOL_CALL'}"
+            }
+          ],
+          "request": [
+            {
+              "name": "Team, for the analytics",
+              "description": "Records the team of the call, the plan's",
+              "enabled": true,
+              "policy": "policy-assign-metrics",
+              "configuration": {
+                "scope": "REQUEST",
+                "metrics": [
+                  {
+                    "name": "team",
+                    "value": "Engineering"
+                  }
+                ]
+              }
+            },
+            {
+              "name": "2,000,000 tokens per hour",
+              "description": "Stops a consumer that sends more tokens than this in the window",
+              "enabled": true,
+              "policy": "token-ratelimit",
+              "configuration": {
+                "strategy": "FALLBACK_PASS_THROUGH",
+                "addHeaders": true,
+                "rate": {
+                  "limit": 2000000,
+                  "periodTime": 1,
+                  "periodTimeUnit": "HOURS",
+                  "resetStrategy": "ROLLING",
+                  "key": ""
+                }
+              }
+            },
+            {
+              "name": "30 USD per day",
+              "description": "Stops a consumer that spends more than this in the window, at the models' prices",
+              "enabled": true,
+              "policy": "cost-ratelimit",
+              "configuration": {
+                "strategy": "FALLBACK_PASS_THROUGH",
+                "addHeaders": true,
+                "missingPricePolicy": "FAIL_OPEN",
+                "rate": {
+                  "maxBudgetUsd": 30,
+                  "periodTime": 1,
+                  "periodTimeUnit": "DAYS",
+                  "resetStrategy": "ROLLING",
+                  "key": ""
+                }
+              }
+            }
+          ],
+          "response": [],
+          "subscribe": [],
+          "publish": [],
+          "tags": []
+        }
+      ],
+      "crossId": "tap-llm-plan-3"
+    },
+    {
+      "definitionVersion": "V4",
+      "mode": "STANDARD",
+      "status": "PUBLISHED",
+      "validation": "AUTO",
+      "tags": [],
+      "characteristics": [],
+      "excludedGroups": [],
+      "commentRequired": false,
+      "security": {
+        "type": "API_KEY",
+        "configuration": {
+          "propagateApiKey": false,
+          "source": "BEARER"
+        }
+      },
+      "id": "00000000-0000-4000-8000-a9e00000a004",
+      "name": "Team apps",
+      "order": 4,
+      "description": "The Marketing team's batch apps, by API key: one budget for the whole team over 30 days",
+      "flows": [
+        {
+          "name": "Usage limits",
+          "enabled": true,
+          "selectors": [
+            {
+              "type": "CONDITION",
+              "condition": "{#context.attributes['gravitee.attribute.llm.kind'] == 'PROMPT' || #context.attributes['gravitee.attribute.llm.kind'] == 'TOOL_CALL'}"
+            }
+          ],
+          "request": [
+            {
+              "name": "Team, for the analytics",
+              "description": "Records the team of the call, the plan's",
+              "enabled": true,
+              "policy": "policy-assign-metrics",
+              "configuration": {
+                "scope": "REQUEST",
+                "metrics": [
+                  {
+                    "name": "team",
+                    "value": "Marketing"
+                  }
+                ]
+              }
+            },
+            {
+              "name": "Marketing batch budget: 0.002 USD per 30 days",
+              "enabled": true,
+              "policy": "cost-ratelimit",
+              "description": "The budget of the Marketing team's batch apps, all together, over 30 days, at the catalog's prices: once it is spent, they are refused before any model is called",
+              "configuration": {
+                "strategy": "FALLBACK_PASS_THROUGH",
+                "addHeaders": true,
+                "missingPricePolicy": "FAIL_OPEN",
+                "rate": {
+                  "maxBudgetUsd": 0.002,
+                  "periodTime": 30,
+                  "periodTimeUnit": "DAYS",
+                  "resetStrategy": "ROLLING",
+                  "key": "team:marketing",
+                  "useKeyOnly": true
+                }
+              }
+            }
+          ],
+          "response": [],
+          "subscribe": [],
+          "publish": [],
+          "tags": []
+        }
+      ],
+      "crossId": "tap-llm-plan-4"
+    }
+  ]
+}

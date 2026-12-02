@@ -1,0 +1,12 @@
+# Claude Code in the AI catalog: the coding agent the developers run on their machines, an entry made by hand (Add agents >
+# Custom agent), with the person who answers for it and its risk. It holds no identity of the catalog: each developer's
+# Claude Code calls the Company LLM proxy with that developer's own key, on the plan Developer tools
+# (seed/apim/applications/claude-code-ethan-brooks.yaml), so the logs and the budget name the developer
+entityId: claude-code
+source: Custom                         # the catalog's source of what is entered by hand
+definition:
+  name: Claude Code
+  description: The developers' coding agent, which reads and changes code on their machines and calls the company's models through the Company LLM proxy with each developer's own key
+sponsor: {user: grace}                 # Grace Holloway, IT manager: accountable for the coding agent every developer runs
+metadata:
+  riskClassification: limited          # it acts on code a developer reviews, through models the company allows

@@ -1,0 +1,16 @@
+# Every employee uses the advanced tier, Claude Sonnet 5.5, and its alias advanced: long writing, analysis and code, for
+# the requests that routing judges complex as well as for the Marketing team's writing
+name: Employees use Claude Sonnet 5.5
+kind: GLOBAL
+type: MODEL
+status: DEPLOYED
+policy: |
+  @id("Employees use Claude Sonnet 5.5")
+  // Policy: Employees use Claude Sonnet 5.5
+  // Target: Claude Sonnet 5.5
+
+  permit (
+    principal in Group::"<group:Employees>",
+    action == Action::"invoke",
+    resource in Model::"claude-sonnet-5-5"
+  );

@@ -1,0 +1,88 @@
+# What finance and security read from the gateway, in one page of Gamma (Observability > Dashboards). Grid of 24 columns.
+# Tokens and costs are summed: a COUNT of them counts requests
+id: ai-spend-and-safety
+title: AI spend and safety
+description: What each application and model spends through the Company LLM proxy, and what the gateway protected
+timeRange: {type: relative, period: 1h}
+
+filters:
+  - {name: API, label: API, operator: IN, value: [], editable: true}
+
+widgets:
+  - id: key-metrics
+    title: Key metrics
+    type: metric-group
+    filters: [&llm {field: API_TYPE, label: API type, operator: in, value: [LLM]}]
+    items:
+      - {metric: HTTP_REQUESTS, measure: COUNT, label: Model calls, category: Traffic, sentiment: neutral}
+      - {metric: LLM_PROMPT_TOKEN_TOTAL_COST, measure: SUM, label: Spend, category: Cost, sentiment: neutral}
+      - {metric: LLM_PROMPT_TOTAL_TOKEN, measure: SUM, label: Tokens, category: Cost, sentiment: neutral}
+      - {metric: HTTP_ERROR_RATE, measure: PERCENTAGE, label: Refused or failed, category: Traffic, sentiment: lower-is-better}
+    layout: {x: 0, y: 0, cols: 24, rows: 2, version: 2}
+
+  - id: spend-by-application
+    title: Spend by application
+    description: "What each application and agent spent, and the tokens behind it. An employee's chats are the AI assistant's"
+    type: table
+    by: [APPLICATION]
+    columns:
+      - {metric: LLM_PROMPT_TOKEN_TOTAL_COST, measure: SUM, label: Spend, pinned: true}
+      - {metric: LLM_PROMPT_TOTAL_TOKEN, measure: SUM, label: Tokens, format: compact}
+      - {metric: HTTP_REQUESTS, measure: COUNT, label: Calls, format: compact}
+    sort: {columnId: "LLM_PROMPT_TOKEN_TOTAL_COST:SUM", order: DESC}
+    limit: 20
+    showTotals: true
+    rowMarker: number
+    filters: [*llm]
+    layout: {x: 0, y: 2, cols: 14, rows: 5, version: 2}
+  - id: spend-by-model
+    title: Spend by model
+    type: doughnut
+    by: [LLM_PROXY_MODEL]
+    metric: LLM_PROMPT_TOKEN_TOTAL_COST
+    measure: SUM
+    valueLabel: Spend
+    centerTotal: true
+    centerLabel: Spend
+    limit: 5
+    sorts: [{measure: SUM, order: DESC}]
+    filters: [*llm]
+    layout: {x: 14, y: 2, cols: 10, rows: 5, version: 2}
+
+  - id: spend-over-time
+    title: Spend over time, by application
+    type: cartesian
+    series:
+      - {metric: LLM_PROMPT_TOKEN_TOTAL_COST, measure: SUM, representation: bar, by: [APPLICATION], stackId: app}
+    filters: [*llm]
+    layout: {x: 0, y: 7, cols: 24, rows: 4, version: 2}
+
+  # What the gateway refused, by API and status: a guardrail or a policy 400 or 403, a limit 429
+  - id: refused-by-api
+    title: Refused, by API and status
+    description: The calls the gateway refused before a model or a tool ran them, with their status on hover
+    type: doughnut
+    by: [API, HTTP_STATUS]
+    metric: HTTP_REQUESTS
+    measure: COUNT
+    valueLabel: Calls
+    centerTotal: true
+    centerLabel: Refused
+    limit: 8
+    sorts: [{measure: COUNT, order: DESC}]
+    filters: [{field: API_TYPE, label: API type, operator: in, value: [LLM, MCP]}, {field: HTTP_STATUS, label: Status, operator: gte, value: ["400"]}]
+    layout: {x: 0, y: 11, cols: 12, rows: 5, version: 2}
+  - id: approvals
+    title: Tool calls held for a person
+    description: The tool calls an approval rule held, by what happened to them
+    type: doughnut
+    by: [additional-metrics.keyword_human-approval_result]
+    metric: HTTP_REQUESTS
+    measure: COUNT
+    valueLabel: Calls
+    centerTotal: true
+    centerLabel: Held calls
+    limit: 8
+    sorts: [{measure: COUNT, order: DESC}]
+    filters: [{field: API_TYPE, label: API type, operator: in, value: [MCP]}]
+    layout: {x: 12, y: 11, cols: 12, rows: 5, version: 2}

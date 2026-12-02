@@ -1,0 +1,29 @@
+# The store assistant, on its own identity, reads an order and its tracking to answer a customer. It never reads a
+# customer's account and never refunds: no policy permits it
+name: The store assistant reads orders and tracking
+kind: GLOBAL
+status: DEPLOYED
+policy: |
+  @id("The store assistant reads orders and tracking")
+  // Policy: The store assistant reads orders and tracking
+  // Target: Customer service tools
+
+  permit (
+    principal,
+    action == Action::"get_order",
+    resource == MCPTool::"get_order"
+  )
+  when {
+    context has agent && context.agent == AgentIdentity::"<agent:store-assistant>"
+  };
+
+  permit (
+    principal,
+    action == Action::"get_tracking",
+    resource == MCPTool::"get_tracking"
+  )
+  when {
+    context has agent && context.agent == AgentIdentity::"<agent:store-assistant>"
+  };
+
+

@@ -1,0 +1,14 @@
+# Customer service refunds orders through the Refund an order workflow, which checks the order first. No other team does
+name: Customer Service refunds orders
+kind: GLOBAL
+status: DEPLOYED
+policy: |
+  @id("Customer Service refunds orders")
+  // Policy: Customer Service refunds orders
+  // Target: Customer service tools
+
+  permit (
+    principal in Group::"<group:Customer Service>",
+    action == Action::"refund_order",
+    resource == MCPTool::"refund_order"
+  );
