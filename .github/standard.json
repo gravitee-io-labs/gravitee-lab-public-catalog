@@ -1,11 +1,11 @@
 {
   "form": "inline",
   "lab": {
-    "ref": "07565c5b0e22906137d7a88e376ecc434d8705d9",
+    "ref": "299106266f209840f4644e47e8b9d32ed2f51c3d",
     "repository": "gravitee-io-labs/gravitee-lab"
   },
   "platforms": [
     "linux/amd64"
   ],
-  "standard": 11
+  "standard": 12
 }
