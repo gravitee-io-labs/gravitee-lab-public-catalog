@@ -110,11 +110,11 @@
           "run": "https://github.com/gravitee-io-labs/gravitee-lab-public-catalog/actions/runs/46626388965"
         },
         "AM_VERSION 4.14.0, APIM_VERSION 4.14.2": {
-          "date": "2026-12-01",
-          "files": "40d821b083243ed4",
+          "date": "2026-12-02",
+          "files": "f74b5323a78a4842",
           "lab": "07565c5b0e22906137d7a88e376ecc434d8705d9",
           "passed": false,
-          "run": "https://github.com/gravitee-io-labs/gravitee-lab-public-catalog/actions/runs/46636012523"
+          "run": "https://github.com/gravitee-io-labs/gravitee-lab-public-catalog/actions/runs/46997988092"
         },
         "AM_VERSION 4.14.0-alpha.2, APIM_VERSION 4.14.0-alpha.1": {
           "date": "2026-11-26",
