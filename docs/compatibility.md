@@ -7,10 +7,12 @@ no lab, with the license, as `make e2e` does. A set that fails opens an issue la
 
 | Versions | Result | Date |
 |---|---|---|
+| AM_VERSION 4.14.0, APIM_VERSION 4.14.3 | Fails ([run](https://github.com/gravitee-io-labs/gravitee-lab-public-catalog/actions/runs/47205749518)) | 2026-12-03 |
 | AM_VERSION 4.14.0, APIM_VERSION 4.14.2 | Fails ([run](https://github.com/gravitee-io-labs/gravitee-lab-public-catalog/actions/runs/47006762177)) | 2026-12-03 |
 | AM_VERSION 4.14.0, APIM_VERSION 4.14.1 | Fails ([run](https://github.com/gravitee-io-labs/gravitee-lab-public-catalog/actions/runs/46626388965)) | 2026-12-01 |
 | AM_VERSION 4.14.0, APIM_VERSION 4.14.0 | Fails ([run](https://github.com/gravitee-io-labs/gravitee-lab-public-catalog/actions/runs/46520518357)) | 2026-11-30 |
 | AM_VERSION 4.14.0-alpha.2, APIM_VERSION 4.14.0-alpha.1 | Fails ([run](https://github.com/gravitee-io-labs/gravitee-lab-public-catalog/actions/runs/45903895788)) | 2026-11-26 |
+| AM_VERSION 4.13.9, APIM_VERSION 4.13.13 | Works | 2026-12-03 |
 | AM_VERSION 4.13.9, APIM_VERSION 4.13.12 | Works | 2026-11-30 |
 | AM_VERSION 4.13.9, APIM_VERSION 4.13.11 | Works | 2026-11-30 |
 | AM_VERSION 4.13.8, APIM_VERSION 4.13.11 | Works | 2026-11-29 |
@@ -31,10 +33,12 @@ no lab, with the license, as `make e2e` does. A set that fails opens an issue la
 
 | Versions | Result | Date |
 |---|---|---|
+| AM_VERSION 4.14.0, APIM_VERSION 4.14.3 | Works | 2026-12-03 |
 | AM_VERSION 4.14.0, APIM_VERSION 4.14.2 | Works | 2026-12-01 |
 | AM_VERSION 4.14.0, APIM_VERSION 4.14.1 | Works | 2026-12-01 |
 | AM_VERSION 4.14.0, APIM_VERSION 4.14.0 | Works | 2026-11-30 |
 | AM_VERSION 4.14.0-alpha.2, APIM_VERSION 4.14.0-alpha.1 | Fails ([run](https://github.com/gravitee-io-labs/gravitee-lab-public-catalog/actions/runs/45903895788)) | 2026-11-26 |
+| AM_VERSION 4.13.9, APIM_VERSION 4.13.13 | Works | 2026-12-03 |
 | AM_VERSION 4.13.9, APIM_VERSION 4.13.12 | Works | 2026-11-30 |
 | AM_VERSION 4.13.9, APIM_VERSION 4.13.11 | Works | 2026-11-30 |
 | AM_VERSION 4.13.8, APIM_VERSION 4.13.11 | Works | 2026-11-29 |
@@ -50,6 +54,7 @@ no lab, with the license, as `make e2e` does. A set that fails opens an issue la
 | AM_VERSION 4.13.5, APIM_VERSION 4.13.4 | Fails ([run](https://github.com/gravitee-io-labs/gravitee-lab-public-catalog/actions/runs/43953545241)) | 2026-11-16 |
 | AM_VERSION 4.13.4, APIM_VERSION 4.13.4 | Fails ([run](https://github.com/gravitee-io-labs/gravitee-lab-public-catalog/actions/runs/43848502468)) | 2026-11-16 |
 | AM_VERSION 4.13.3, APIM_VERSION 4.13.4 | Works | 2026-11-13 |
+| AM_VERSION 4.12.17, APIM_VERSION 4.12.35 | Works | 2026-12-03 |
 | AM_VERSION 4.12.17, APIM_VERSION 4.12.34 | Works | 2026-11-30 |
 | AM_VERSION 4.12.17, APIM_VERSION 4.12.33 | Works | 2026-11-30 |
 | AM_VERSION 4.12.16, APIM_VERSION 4.12.33 | Works | 2026-11-29 |
@@ -69,10 +74,12 @@ no lab, with the license, as `make e2e` does. A set that fails opens an issue la
 
 | Versions | Result | Date |
 |---|---|---|
+| APIM_VERSION 4.14.3 | Works | 2026-12-03 |
 | APIM_VERSION 4.14.2 | Works | 2026-12-01 |
 | APIM_VERSION 4.14.1 | Works | 2026-12-01 |
 | APIM_VERSION 4.14.0 | Works | 2026-11-30 |
 | APIM_VERSION 4.14.0-alpha.1 | Works | 2026-11-23 |
+| APIM_VERSION 4.13.13 | Works | 2026-12-03 |
 | APIM_VERSION 4.13.12 | Works | 2026-11-30 |
 | APIM_VERSION 4.13.11 | Works | 2026-11-29 |
 | APIM_VERSION 4.13.10 | Works | 2026-11-29 |
