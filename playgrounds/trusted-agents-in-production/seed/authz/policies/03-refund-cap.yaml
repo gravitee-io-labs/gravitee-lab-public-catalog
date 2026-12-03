@@ -1,0 +1,18 @@
+# The store's refund rule: above 500 USD a refund is decided outside the assistant, whoever asks. A forbid wins over every
+# permit. amount is the argument of the tool call, in whole dollars
+name: Refunds above 500 USD are refused
+kind: GLOBAL
+status: DEPLOYED
+policy: |
+  @id("Refunds above 500 USD are refused")
+  // Policy: Refunds above 500 USD are refused
+  // Target: Customer service tools
+
+  forbid (
+    principal,
+    action == Action::"refund_order",
+    resource == MCPTool::"refund_order"
+  )
+  when {
+    context has amount && context.amount > 500
+  };

@@ -1,0 +1,5 @@
+starlette==1.10.0
+uvicorn==0.54.0
+httpx==0.28.1
+# certifi: the CA bundle httpx uses, at the first release past GHSA-6q48-6c7w-9gw2 (emSign roots whose intermediate keys were compromised)
+certifi==2026.10.23

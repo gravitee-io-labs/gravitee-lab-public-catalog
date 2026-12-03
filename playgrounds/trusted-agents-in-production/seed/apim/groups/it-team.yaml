@@ -1,0 +1,11 @@
+# The people who run the tools every employee uses, the AI assistant among them. Membership gives Grace Holloway her row in
+# API Management before her first sign-in, so that the AI catalog can name her as the AI assistant's sponsor
+hrid: "it-team"
+name: "IT"
+notifyMembers: false
+members:
+  - source: "memory"
+    sourceId: "grace"
+    roles:
+      API: "USER"
+      APPLICATION: "USER"

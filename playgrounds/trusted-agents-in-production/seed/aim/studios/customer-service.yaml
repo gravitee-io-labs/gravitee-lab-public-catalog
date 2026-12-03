@@ -1,0 +1,73 @@
+# The tools customer service works with, from several sources under one endpoint: the store's Store API (its operations as
+# tools), the Refund an order workflow and the help desk's knowledge base. Only what customer service needs is in it: no
+# export, no delete. The tools keep the names the authorization policies name
+name: Customer service tools
+description: Customers, orders, deliveries, refunds and the knowledge base, with an authorization check on every tool call
+contextPath: /mcp/customer-service
+supportedProtocolVersions: ["2025-11-25"]
+
+analytics:                           # what the gateway records of each tool call: its arguments and its answer, and as traces
+  logging:
+    mode: {entrypoint: true, endpoint: true}
+    phase: {request: true, response: true}
+    content: {headers: false, payload: true}   # no headers: they hold the bearer token of the caller
+  tracing: {enabled: true, verbose: true}
+  otelLogs: {enabled: true}
+
+tools:
+  - {api: Store API, tool: getCustomer, alias: get_customer}
+  - {api: Store API, tool: listCustomerOrders, alias: list_customer_orders}
+  - {api: Store API, tool: getOrder, alias: get_order}
+  - {api: Store API, tool: getOrderHistory, alias: get_order_history}
+  - {api: Store API, tool: getTracking, alias: get_tracking}
+  - {api: Store API, tool: listRefunds, alias: list_refunds}
+  - {workflow: refund_order}
+  - {server: Helpdesk, tool: search_articles, alias: search_articles}
+  - {server: Helpdesk, tool: get_article, alias: get_article}
+
+# The key the Studio sends to the Store API: the API's plan takes no call without it
+upstreamAuth:
+  - {api: Store API, type: api-key, apiKeyHeader: X-Gravitee-Api-Key, apiKey: "${STORE_TOOL_KEY}"}
+
+# Who may call it. Creating a studio with an OAUTH2_AM plan makes the platform register it in Access Management. That plan
+# lets in any token and attributes the call to no one, so it is closed once the plan of the callers exists. The plan
+# Company accounts is a JWT plan, which keeps the subscription required: the application is named in the logs
+access:
+  registration:
+    name: Registration
+    type: OAUTH2_AM
+  agents:
+    name: Company accounts
+    description: Employees signed in to the AI assistant with their company account, and the store's agents with their own identity. Every tool call is checked against the authorization policies
+    type: JWT
+    jwksUrl: ${AM_GATEWAY_URL}/tap/oidc/.well-known/jwks.json   # as the gateway reaches Access Management
+    clientIdClaim: client_id
+
+# Its subscriptions, of the AI assistant and of the store assistant, are their own access as agents, in aim/agents
+
+# The authorization check, run on every tool call. A call that no policy permits is denied
+authorization:
+  enabled: true
+  context:                           # what the policies see of the call
+    # the amount argument of the call, rounded up to a whole dollar and made an integer: a decimal or a string is not
+    # comparable in a policy
+    amount: "{#request.jsonContent.params.arguments.amount != null ? T(java.lang.Math).ceil(#request.jsonContent.params.arguments.amount).longValue() : null}"
+  # context.agent names the store assistant, from the act claim of its token: its policies read it. The assistant's
+  # tokens name a person and no agent
+  agentIdentityResolution: true
+
+# What the caller reads when the check refuses a call, or cannot decide (the engine not ready or failing): a tool result
+# marked as an error, as MCP reports a tool that could not run, with the call's own id. A client reads an HTTP 403 as a
+# credential it must renew and retries; this one tells the model what happened: a refusal by the policy, said only for a
+# denial (403), or a check that could not run
+responseTemplates:
+  GAPL_AUTHZ:
+    "*/*":
+      statusCode: 200
+      headers: {Content-Type: application/json}
+      body: '{"jsonrpc":"2.0","id":{#jsonPath(#request.content, ''$.id'')},"result":{"isError":true,"content":[{"type":"text","text":"{#error.statusCode == 403 ? ''Not allowed: the authorization policy of the company refused this '' + #parameters[''action''] + '' call, with these arguments, for the person or the agent that asked. Say so in one sentence and do not retry this call. Another request is decided again.'' : ''The authorization check could not run, so this call did not run. Say so in one sentence and try again in a moment.''}"}]}}'
+
+# Switch "Human approval": the calls a rule of aim/governance/approvals.yaml covers wait for a person. The rule itself is
+# the protection the chapter switches on (controls.yaml: approval)
+humanApproval:
+  enabled: true

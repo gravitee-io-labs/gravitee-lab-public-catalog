@@ -1,0 +1,10 @@
+# The people who decide the refunds an advisor may not make alone (aim/governance/approvals.yaml)
+hrid: "customer-service-managers"
+name: "Customer service managers"
+notifyMembers: false
+members:
+  - source: "memory"
+    sourceId: "rachel"
+    roles:
+      API: "USER"
+      APPLICATION: "USER"

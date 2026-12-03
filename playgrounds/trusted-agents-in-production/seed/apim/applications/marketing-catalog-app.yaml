@@ -1,0 +1,6 @@
+name: Marketing catalog app
+description: The Marketing team's batch that writes the product pages of the catalog with a model
+
+settings:
+  app:
+    type: SIMPLE

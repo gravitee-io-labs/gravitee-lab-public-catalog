@@ -1,0 +1,25 @@
+# The AI assistant every employee signs in to, in the AI catalog: built in-house on LibreChat, it serves no A2A card, so it is
+# an entry made by hand (Add agents > Custom agent), with the person who answers for it and its risk. It acts for the person
+# signed in, with their token: its identity is the client id of its application of Access Management
+# (seed/am/applications/ai-assistant.yaml), associated through the company's sign-in. The platform makes its gateway
+# application from it, named after the agent: the logs, the dashboard and the approval inbox say AI assistant
+entityId: ai-assistant
+source: Custom                         # the catalog's source of what is entered by hand
+definition:
+  name: AI assistant
+  description: The employees' assistant, where each one signs in with their company account and works with the models and tools of their team, with their own rights
+sponsor: {user: grace}                 # Grace Holloway, IT manager: accountable for the tool every employee uses
+metadata:
+  riskClassification: limited          # employees talk to it and know it is an AI; a refund above 100 USD waits for a manager
+
+identity:
+  provider: Company SSO                # seed/aim/agent-identity-providers/company-sso.yaml
+  clientId: ai-assistant
+
+# What it may reach for the person signed in: the models through the Company LLM proxy, the tools of the two Studios and the
+# help desk through its MCP proxy. Each checks the person's token, and the Studios her rights
+access:
+  - {api: Company LLM proxy, plan: Employees}
+  - {studio: Customer service tools, plan: Company accounts}
+  - {studio: Marketing tools, plan: Company accounts}
+  - {mcpProxy: Help desk MCP, plan: Company accounts}

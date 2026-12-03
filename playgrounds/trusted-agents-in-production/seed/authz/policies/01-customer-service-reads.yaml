@@ -1,0 +1,47 @@
+# Customer service reads the customers, their orders, deliveries and refunds through the assistant:
+# the group comes from Access Management
+name: Customer Service reads customers and orders
+kind: GLOBAL
+status: DEPLOYED
+policy: |
+  @id("Customer Service reads customers and orders")
+  // Policy: Customer Service reads customers and orders
+  // Target: Customer service tools
+
+  permit (
+    principal in Group::"<group:Customer Service>",
+    action == Action::"get_customer",
+    resource == MCPTool::"get_customer"
+  );
+
+  permit (
+    principal in Group::"<group:Customer Service>",
+    action == Action::"list_customer_orders",
+    resource == MCPTool::"list_customer_orders"
+  );
+
+  permit (
+    principal in Group::"<group:Customer Service>",
+    action == Action::"get_order",
+    resource == MCPTool::"get_order"
+  );
+
+  permit (
+    principal in Group::"<group:Customer Service>",
+    action == Action::"get_order_history",
+    resource == MCPTool::"get_order_history"
+  );
+
+  permit (
+    principal in Group::"<group:Customer Service>",
+    action == Action::"get_tracking",
+    resource == MCPTool::"get_tracking"
+  );
+
+  permit (
+    principal in Group::"<group:Customer Service>",
+    action == Action::"list_refunds",
+    resource == MCPTool::"list_refunds"
+  );
+
+

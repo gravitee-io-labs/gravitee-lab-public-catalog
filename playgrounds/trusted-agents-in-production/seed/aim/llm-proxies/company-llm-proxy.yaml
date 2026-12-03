@@ -1,0 +1,20 @@
+# The providers of the Company LLM proxy, taken from the AI catalog: Gamma writes one endpoint for each, named after the id of its
+# source. The governance is given in full, with no prefix: Anthropic's models by their names and aliases, the on-prem
+# model by its aliases only (Force alias only). Written by llm_proxy.py
+api: Company LLM proxy
+providers:
+  - source: Anthropic
+    credentials: {"apiKey": "${ANTHROPIC_API_KEY:-}"}
+    models:
+      - {"model": "claude-haiku-4-5", "aliases": []}
+      - {"model": "claude-haiku-5-5", "aliases": ["standard"]}
+      - {"model": "claude-sonnet-5-5", "aliases": ["advanced"]}
+      - {"model": "claude-opus-5-5", "aliases": ["premium"]}
+    governance: {"aliasOnly": false, "prefixPolicy": {"policy": "NO_PREFIX"}, "modelPattern": ""}
+    secondary: false
+  - source: On-prem
+    credentials: {"bearer": "${ONPREM_TOKEN}"}
+    models:
+      - {"model": "on-prem-model", "aliases": ["on-prem", "standard"], "parametersOverride": "{\"reasoning_effort\": \"none\"}"}
+    governance: {"aliasOnly": true, "prefixPolicy": {"policy": "NO_PREFIX"}, "modelPattern": ""}
+    secondary: true   # the failover goes to it

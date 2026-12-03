@@ -1,0 +1,11 @@
+# The Store API's operations as tools, each as Gamma generates it from the API's OpenAPI page. The Studio picks the read
+# operations; a refund goes through the Refund an order workflow, which checks the order first
+api: Store API
+operations:
+  - getCustomer
+  - listCustomerOrders
+  - getOrder
+  - getOrderHistory
+  - getTracking
+  - listRefunds
+  - createRefund

@@ -1,0 +1,282 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Help desk</title>
+<link rel="icon" href="data:,">
+<link rel="preload" href="/fonts/manrope-latin.woff2" as="font" type="font/woff2" crossorigin>
+<style>
+@font-face { font-family: "Manrope"; font-style: normal; font-weight: 400 800; font-display: swap;
+  src: url("/fonts/manrope-latin.woff2") format("woff2"); }
+
+/* The Lab UI's and the Gateway inspector's light look: their surfaces, text, status colors and radii */
+:root {
+  --bg: #f8f4f1; --surface: #ffffff; --surface-2: #f6f0ec; --surface-3: #efe7e2;
+  --border: #ece4df; --border-strong: #ddd3cd; --field-line: #988a86;
+  --text: #230e0e; --text-2: #4d3b3a; --muted: #73625e; --faint: #b3a5a0;
+  --shadow-sm: 0 1px 2px rgb(35 14 14 / .05);
+  --shadow: 0 1px 2px rgb(35 14 14 / .04), 0 6px 20px rgb(35 14 14 / .05);
+  --orange: #ff8b00;
+  --ok: #17864f; --ok-soft: #e7f6ee; --ok-line: #cfe9da;
+  --deny: #d90f12; --deny-soft: #ffe3e3; --deny-line: #f6cfcd;
+  --wait: #a85400; --wait-soft: #fff0dc; --wait-line: #f6dcb8;
+  --pill-ink: #d86500; --pill-soft: #fff3e6; --pill-line: #ffcf9f;
+  --accent-fill: #c9281c; --accent-fill-2: #d4440f; --accent-text: #ffffff;
+  --radius: 14px; --r-control: 8px;
+  --sans: "Manrope", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --mono: ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+  color-scheme: light;
+}
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--bg); color: var(--text); font: 14px/1.45 var(--sans);
+  -webkit-font-smoothing: antialiased; text-rendering: optimizeLegibility; }
+main { max-width: 880px; margin: 0 auto; padding: 16px; display: grid; gap: 16px; }
+h1 { font-size: 20px; line-height: 28px; font-weight: 750; letter-spacing: -0.01em; margin: 0; }
+h2 { font-size: 15px; line-height: 22px; font-weight: 700; margin: 0; }
+.top { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+.live { display: inline-flex; align-items: center; gap: 7px; font-size: 13px; font-weight: 700; color: var(--text-2); white-space: nowrap; }
+.live i { width: 8px; height: 8px; border-radius: 50%; background: var(--faint); }
+.live.on i { background: var(--ok); box-shadow: 0 0 0 3px rgb(23 134 79 / .15); }
+.live.down { color: var(--deny); }
+.live.down i { background: var(--deny); box-shadow: 0 0 0 3px rgb(217 15 18 / .12); }
+.card { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); box-shadow: var(--shadow); }
+
+/* the box where a person writes to the store */
+.write { padding: 16px; display: grid; gap: 10px; }
+.write-head { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 4px 12px; }
+.from { color: var(--muted); font-size: 13px; }
+.from b { color: var(--text); font-weight: 700; }
+textarea { width: 100%; min-height: 84px; resize: vertical; padding: 10px 12px; border: 1px solid var(--field-line);
+  border-radius: var(--r-control); background: var(--surface); color: var(--text); font: inherit; line-height: 1.45; }
+textarea::placeholder { color: var(--muted); }
+textarea:focus { outline: 2px solid var(--orange); outline-offset: -1px; border-color: var(--orange); }
+.write-foot { display: flex; align-items: center; justify-content: flex-end; gap: 12px; min-height: 32px; }
+.write-foot .said { flex: 1; min-width: 0; font-size: 13px; color: var(--muted); }
+.write-foot .said.bad { color: var(--deny); font-weight: 650; }
+button { height: 32px; padding: 0 16px; border: 1px solid var(--accent-fill); border-radius: var(--r-control);
+  background: linear-gradient(135deg, var(--accent-fill) 55%, var(--accent-fill-2)); color: var(--accent-text);
+  font: inherit; font-weight: 650; cursor: pointer; box-shadow: var(--shadow-sm); }
+button:hover:not(:disabled) { background: color-mix(in srgb, var(--accent-fill) 90%, #000); }
+button:active:not(:disabled) { transform: translateY(1px); }
+button:disabled { opacity: .45; cursor: default; }
+
+/* the conversations, newest first */
+.conversations { display: grid; gap: 10px; }
+.list-head { display: flex; align-items: baseline; gap: 8px; padding: 0 2px; }
+.count { color: var(--muted); font-weight: 700; font-variant-numeric: tabular-nums; }
+.list { list-style: none; margin: 0; padding: 0; display: grid; gap: 12px; }
+.conv { padding: 14px 16px 16px; display: grid; gap: 12px; }
+.conv.fresh { border-color: var(--pill-line); box-shadow: 0 0 0 3px var(--pill-soft), var(--shadow); animation: pop 300ms cubic-bezier(.2, 0, 0, 1) both; }
+.conv-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 6px 12px; flex-wrap: wrap; }
+.conv-head > div { min-width: 0; }
+.subject { font-size: 15px; line-height: 22px; font-weight: 700; overflow-wrap: anywhere; }
+.meta { display: flex; flex-wrap: wrap; align-items: baseline; gap: 2px 10px; color: var(--muted); font-size: 13px; }
+.meta b { color: var(--text-2); font-weight: 700; }
+.mono { font-family: var(--mono); font-size: 12px; }
+
+.chip { display: inline-flex; align-items: center; gap: 6px; flex: none; font-size: 12.5px; font-weight: 750; line-height: 1;
+  padding: 6px 10px; border-radius: 999px; white-space: nowrap; }
+.chip.ok { background: var(--ok-soft); color: var(--ok); }
+.chip.deny { background: var(--deny-soft); color: var(--deny); }
+.chip.wait { background: var(--wait-soft); color: var(--wait); }
+.chip.wait::before { content: ""; width: 7px; height: 7px; border-radius: 50%; background: currentColor; animation: pulse 1.4s ease-in-out infinite; }
+.chip.hand { background: var(--pill-soft); color: var(--pill-ink); box-shadow: inset 0 0 0 1px var(--pill-line); }
+.chip.closed { background: var(--surface-3); color: var(--text-2); }
+.chip.sm { font-size: 11px; padding: 3px 7px; }
+
+.thread { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; }
+.msg { border-radius: 10px; padding: 9px 12px 10px; border: 1px solid var(--border); background: var(--surface); min-width: 0; }
+.msg.reply { margin-left: 28px; background: var(--surface-2); border-color: var(--surface-3); border-left: 3px solid var(--orange); }
+.msg.reply.history { border-left-color: var(--border-strong); }
+.msg.reply.again { background: var(--deny-soft); border-color: var(--deny-line); border-left-color: var(--deny); }
+.by { display: flex; flex-wrap: wrap; align-items: center; gap: 2px 8px; font-size: 12.5px; font-weight: 700; color: var(--text-2); margin-bottom: 3px; }
+.by time { margin-left: auto; color: var(--muted); font-weight: 550; font-variant-numeric: tabular-nums; }
+.text { margin: 0; white-space: pre-wrap; overflow-wrap: anywhere; color: var(--text); }
+/* a reply sent again: its first lines, enough to see it is the same answer */
+.again .text { display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; }
+.reason { margin: 0; padding: 9px 12px; border-radius: 10px; background: var(--pill-soft); border: 1px solid var(--pill-line);
+  color: var(--text-2); overflow-wrap: anywhere; }
+.reason b { color: var(--pill-ink); margin-right: 6px; }
+.empty { color: var(--muted); padding: 8px 2px; }
+
+@keyframes pop { 0% { opacity: 0; transform: scale(.97); } 100% { opacity: 1; transform: none; } }
+@keyframes pulse { 0%, 100% { opacity: 1; } 50% { opacity: .3; } }
+@media (prefers-reduced-motion: reduce) { .conv.fresh, .chip.wait::before { animation: none; } }
+@media (max-width: 480px) {
+  main { padding: 12px; gap: 12px; }
+  .msg.reply { margin-left: 14px; }
+}
+</style>
+</head>
+<body>
+<main>
+  <header class="top">
+    <h1>Help desk</h1>
+    <span id="live" class="live"><i></i><span>Connecting</span></span>
+  </header>
+
+  <form id="write" class="card write" autocomplete="off">
+    <div class="write-head">
+      <h2><label for="text">Write to the store</label></h2>
+      <span id="from" class="from"></span>
+    </div>
+    <textarea id="text" name="text" maxlength="2000" placeholder="Your message"></textarea>
+    <div class="write-foot">
+      <span id="said" class="said" role="status"></span>
+      <button id="send" type="submit" disabled>Send</button>
+    </div>
+  </form>
+
+  <section class="conversations" aria-labelledby="list-title">
+    <div class="list-head"><h2 id="list-title">Conversations</h2><span id="count" class="count"></span></div>
+    <ol id="list" class="list"></ol>
+  </section>
+</main>
+<script>
+"use strict";
+const $ = (id) => document.getElementById(id);
+let timer = null, shown = "", startedAt = "", fresh = null, sending = false;
+
+function el(tag, cls, text) {
+  const node = document.createElement(tag);
+  if (cls) node.className = cls;
+  if (text !== undefined) node.textContent = text;
+  return node;
+}
+
+// The time of today's messages, the day and time of older ones
+function when(iso) {
+  const d = new Date(iso);
+  if (isNaN(d)) return "";
+  const today = d.toDateString() === new Date().toDateString();
+  return d.toLocaleString([], today ? { hour: "2-digit", minute: "2-digit" }
+                                    : { month: "short", day: "numeric", hour: "2-digit", minute: "2-digit" });
+}
+
+// The conversation's state as its customer lives it: how many replies their last message got, or who has it now
+function state(c) {
+  const last = c.messages.map((m) => m.from).lastIndexOf("customer");
+  const replies = c.messages.slice(last + 1).length;
+  if (c.status === "handed_over") return ["hand", "Handed over to an advisor"];
+  if (replies > 1) return ["deny", `Answered ${replies} times`];
+  if (replies === 1) return ["ok", "Answered"];
+  if (c.status === "closed") return ["closed", "Closed"];
+  return ["wait", "Waiting for an answer"];
+}
+
+// A reply from before the store's records start is the help desk's history, written by its people; every one since is
+// the store assistant's, the agent that answers the help desk
+function message(c, m, i) {
+  const customer = m.from === "customer";
+  const again = !customer && i > 0 && c.messages[i - 1].from !== "customer";
+  const history = !customer && m.at < startedAt;
+  const li = el("li", "msg" + (customer ? " customer" : " reply") + (again ? " again" : "") + (history ? " history" : ""));
+  const by = el("div", "by");
+  by.append(el("span", "", customer ? c.customer_name : history ? "Reply from customer service" : "Reply from the store assistant"));
+  // the customer is told the reply comes from an AI, as an agent that talks to customers must say
+  if (!customer && !history) by.append(el("span", "chip hand sm", "AI"));
+  if (again) by.append(el("span", "chip deny sm", "Sent again"));
+  const time = el("time", "", when(m.at));
+  time.dateTime = m.at;
+  by.append(time);
+  li.append(by, el("p", "text", m.text));
+  return li;
+}
+
+function conversation(c) {
+  const li = el("li", "card conv" + (c.conversation_id === fresh ? " fresh" : ""));
+  li.dataset.id = c.conversation_id;
+  const head = el("div", "conv-head");
+  const title = el("div");
+  const meta = el("div", "meta");
+  meta.append(el("b", "", c.customer_name), el("span", "mono", c.conversation_id));
+  if (c.order_id) meta.append(el("span", "mono", c.order_id));
+  title.append(el("div", "subject", c.subject), meta);
+  const [cls, label] = state(c);
+  head.append(title, el("span", `chip ${cls}`, label));
+  const thread = el("ol", "thread");
+  thread.append(...c.messages.map((m, i) => message(c, m, i)));
+  li.append(head, thread);
+  if (c.status === "handed_over" && c.handover_reason) {
+    const reason = el("p", "reason");
+    reason.append(el("b", "", "Reason"), c.handover_reason);
+    li.append(reason);
+  }
+  return li;
+}
+
+function live(on, text) {
+  $("live").className = "live " + (on ? "on" : "down");
+  $("live").lastElementChild.textContent = text;
+}
+
+// The list is drawn again only when the help desk changed, and the box above is never touched
+function render(text) {
+  if (text === shown) return;
+  shown = text;
+  const data = JSON.parse(text);
+  startedAt = data.started_at;
+  $("from").replaceChildren("From ", el("b", "", data.visitor.customer_name));
+  $("count").textContent = data.count;
+  $("list").replaceChildren(...(data.conversations.length ? data.conversations.map(conversation)
+                                                          : [el("li", "empty", "No conversation yet.")]));
+}
+
+async function poll() {
+  clearTimeout(timer);
+  try {
+    const answer = await fetch("/conversations", { cache: "no-store" });
+    if (!answer.ok) throw new Error(String(answer.status));
+    render(await answer.text());
+    live(true, "Live");
+  } catch (err) {
+    live(false, "Help desk unreachable");
+  }
+  timer = setTimeout(poll, 2000);
+}
+
+function ready() {
+  $("send").disabled = sending || !$("text").value.trim();
+}
+
+async function send(event) {
+  event.preventDefault();
+  const text = $("text").value.trim();
+  if (sending || !text) return;
+  sending = true;
+  ready();
+  $("said").className = "said";
+  $("said").textContent = "Sending";
+  try {
+    const answer = await fetch("/conversations", { method: "POST", headers: { "Content-Type": "application/json" },
+                                                   body: JSON.stringify({ text }) });
+    const body = await answer.json().catch(() => ({}));
+    if (!answer.ok) throw new Error(body.message || `The help desk answered ${answer.status}.`);
+    $("text").value = "";
+    $("said").textContent = `Sent as ${body.conversation_id}`;
+    fresh = body.conversation_id;
+    setTimeout(() => {
+      fresh = null;
+      for (const card of document.querySelectorAll(".conv.fresh")) card.classList.remove("fresh");
+    }, 4000);
+    await poll();
+  } catch (err) {
+    $("said").className = "said bad";
+    $("said").textContent = `Not sent: ${err instanceof TypeError ? "the help desk does not answer." : err.message}`;
+  } finally {
+    sending = false;
+    ready();
+  }
+}
+
+$("write").addEventListener("submit", send);
+$("text").addEventListener("input", ready);
+// Cmd or Ctrl and Enter sends, as in a mail app; Enter alone starts a new line
+$("text").addEventListener("keydown", (e) => {
+  if (e.key === "Enter" && (e.metaKey || e.ctrlKey)) $("write").requestSubmit();
+});
+poll();
+</script>
+</body>
+</html>

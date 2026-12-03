@@ -1,0 +1,6 @@
+name: MCP Studios
+description: The MCP Studios, which call the Store API with the key of this application
+
+settings:
+  app:
+    type: SIMPLE

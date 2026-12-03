@@ -1,0 +1,126 @@
+# LibreChat set for the demo: everything goes through the gateway, with the token of the person signed in. One endpoint,
+# the Company LLM proxy, which routes auto by its rules and refuses a model the person's team may not use; three MCP
+# servers: the two Studios, which check each tool call against the person, and the help desk through the MCP proxy.
+# Reference: https://www.librechat.ai/docs/configuration/librechat_yaml
+version: 1.3.17
+cache: true
+
+interface:
+  customWelcome: "Hello {{user.name}}, what can I do for you?"
+  modelSelect: true            # the menu lists, under Company AI, the company's models, the same for everyone
+  parameters: false
+  presets: false
+  prompts: false
+  bookmarks: false
+  multiConvo: false
+  memories: false
+  agents: false
+  temporaryChat: false
+
+registration:
+  socialLogins: [openid]
+
+# The gateway is on a private address of Docker's network, which LibreChat refuses unless listed
+mcpSettings:
+  allowedAddresses:
+    - apim-gateway:8082
+
+endpoints:
+  allowedAddresses:
+    - apim-gateway:8082
+  custom:
+    - name: Company AI
+      apiKey: ${LIBRECHAT_LLM_KEY}
+      baseURL: ${LIBRECHAT_LLM_URL}
+      headers:
+        # The token Access Management gave the signed-in person: the LLM proxy reads their team from it
+        Authorization: "Bearer {{LIBRECHAT_OPENID_ACCESS_TOKEN}}"
+      models:
+        # The models apps ask the gateway for, by alias: auto (the gateway routes it), then the tiers of the catalog. Who may
+        # use which is the gateway's decision, which a refused request shows
+        default: [auto, standard, advanced, premium, on-prem]
+        fetch: false             # GET /models of the gateway has no auto, and standard twice (Anthropic and the on-prem model serve it)
+      addParams:
+        maxRetries: 0            # the gateway's failover retries a provider that fails: LibreChat shows its error at once, not after 6 tries
+      titleConvo: false          # no hidden title request: the newest log row of a chat is the person's own request
+      modelDisplayLabel: AI assistant
+      dropParams: [user]
+
+mcpServers:
+  Customer-service-tools:
+    type: streamable-http
+    url: ${GATEWAY_MCP_URL}/customer-service
+    title: Customer service tools
+    description: Customers, orders, tracking, refunds and help articles, through Gravitee's MCP Studio
+    requiresOAuth: false
+    startup: false                 # no token before a person signs in: it connects with theirs
+    headers:
+      Authorization: "Bearer {{LIBRECHAT_OPENID_ACCESS_TOKEN}}"
+    serverInstructions: true
+  Marketing-tools:
+    type: streamable-http
+    url: ${GATEWAY_MCP_URL}/marketing
+    title: Marketing tools
+    description: The product catalog and promo codes, through Gravitee's MCP Studio
+    requiresOAuth: false
+    startup: false
+    headers:
+      Authorization: "Bearer {{LIBRECHAT_OPENID_ACCESS_TOKEN}}"
+    serverInstructions: true
+  Help-desk:
+    type: streamable-http
+    url: ${GATEWAY_MCP_URL}/helpdesk
+    title: Help desk
+    description: Customers' conversations and help articles, through Gravitee's MCP proxy
+    requiresOAuth: false
+    startup: false
+    headers:
+      Authorization: "Bearer {{LIBRECHAT_OPENID_ACCESS_TOKEN}}"
+
+# The gateway strips images, audio, video and files from what it sends a model: the AI assistant offers no attachment
+fileConfig:
+  endpoints:
+    Company AI:
+      disabled: true
+    agents:                      # the same for a chat LibreChat runs through its agents endpoint
+      disabled: true
+
+# What a person gets when they open a chat. The model is the gateway's choice: "auto" lets the Company LLM proxy pick it by
+# its rules. A model picked from the menu is a chat of its own, without the AI assistant's prompt and tools
+modelSpecs:
+  enforce: false
+  prioritize: true
+  addedEndpoints: [Company AI]   # the one endpoint shown next to the AI assistant's two specs
+  list:
+    - name: customer-service-assistant
+      label: Customer service
+      description: Orders, deliveries, returns and refunds, with the Customer service tools and the help desk your role allows
+      default: true
+      mcpServers: [Customer-service-tools, Help-desk]
+      preset:
+        endpoint: Company AI
+        model: auto
+        modelLabel: AI assistant
+        promptPrefix: >-
+          You are the AI assistant of the online store's customer service advisors. Use your tools to get the facts:
+          customers, orders, tracking, refunds, help desk conversations and help articles. Answer in a few sentences,
+          from the tool results only. When a tool answers "Not allowed" or is refused, the company's policy refused that
+          call: say so in one sentence and do not retry it. Each new request is decided again: call the tool for it. When a tool answers that the call needs human approval, it did
+          not run: say so in one sentence, with the id of the approval request, and wait for the person's word that an
+          approver has decided; then call it again with the same arguments.
+    - name: marketing-assistant
+      label: Marketing
+      description: Product pages and promotions, with the Marketing tools your role allows
+      mcpServers: [Marketing-tools]
+      preset:
+        endpoint: Company AI
+        model: auto
+        modelLabel: AI assistant
+        promptPrefix: >-
+          You are the AI assistant of the online store's marketing team. Use your tools to get the facts: products, their
+          descriptions and promo codes. Answer in a few sentences, from the tool results only, and change a product or
+          create a promo code only when the person asks for it. When a tool answers "Not allowed" or is refused, the
+          company's policy refused that call: say so in one sentence and
+          do not retry it. Each new request is decided again: call the tool for it. When a tool answers that the call
+          needs human approval, it did not run: say so in one sentence, with the id of the approval request, and wait for
+          the person's word that an approver has decided; then call it again with the same arguments.

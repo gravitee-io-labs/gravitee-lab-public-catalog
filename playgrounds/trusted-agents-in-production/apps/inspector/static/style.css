@@ -1,0 +1,225 @@
+/* The stage of the Gateway inspector: light, as the deck and the Lab UI are.
+   Every size is a multiple of one unit: --u is 1px in a frame of 960x620 (the inspector beside the guide, at 125%) and
+   grows with the frame, so that each screen is the same designed slide at every size. Inside the stage, sizes use --s,
+   which is --u unless the stage had to shrink to fit (ui.js stage(): never below 0.84 of it). */
+
+@font-face { font-family: "Manrope"; font-style: normal; font-weight: 400 800; font-display: block;
+  src: url("/static/fonts/manrope-latin.woff2") format("woff2"); }
+@font-face { font-family: "Roboto Mono"; font-style: normal; font-weight: 400 700; font-display: block;
+  src: url("/static/fonts/roboto-mono-latin.woff2") format("woff2"); }
+
+:root {
+  --u: min(calc(100vw / 960), calc(100vh / 620));
+  --fit: 1;
+  --s: calc(var(--u) * var(--fit));
+  /* the side gutter: 16 units, more when a short, wide frame would stretch the lanes past the shape they are drawn for */
+  --side: max(calc(var(--u) * 14), calc((100vw - var(--u) * 1180) / 2));
+
+  /* the Lab UI's surfaces and text */
+  --bg: #f8f4f1; --surface: #ffffff; --surface-2: #f6f0ec; --surface-3: #efe7e2;
+  --border: #ece4df; --border-strong: #ddd3cd;
+  --text: #230e0e; --text-2: #4d3b3a; --muted: #73625e; --faint: #b3a5a0;
+  --shadow: 0 1px 2px rgb(35 14 14 / .04), 0 6px 20px rgb(35 14 14 / .05);
+  /* the deck's accents: orange for the answer and the products, red for alarms and the one big number */
+  --orange: #ff8b00; --red: #ff171a;
+  /* the decision chips, as the deck draws them (slides 14 and 16): a soft fill, the text of the same hue */
+  --ok: #17864f; --ok-soft: #e7f6ee; --ok-line: #cfe9da;
+  --deny: #d90f12; --deny-soft: #ffe3e3; --deny-line: #f6cfcd;
+  --wait: #a85400; --wait-soft: #fff0dc; --wait-line: #f6dcb8;
+  /* a product, as the deck's pills: orange outline on a soft orange fill */
+  --pill-ink: #d86500; --pill-soft: #fff3e6; --pill-line: #ffcf9f;
+  /* the arrows: beige lines, orange heads */
+  --line: #e3d3c9; --head: var(--orange);
+  /* the gateway's band behind its column */
+  --band: rgb(255 139 0 / .055); --band-line: rgb(255 139 0 / .16);
+
+  --radius: calc(var(--s) * 14);
+  --sans: "Manrope", system-ui, sans-serif;
+  --mono: "Roboto Mono", ui-monospace, monospace;
+  color-scheme: light;
+}
+
+* { box-sizing: border-box; }
+html, body { margin: 0; height: 100%; }
+body {
+  background: var(--bg); color: var(--text); font-family: var(--sans); overflow: hidden;
+  display: grid; grid-template-rows: auto auto minmax(0, 1fr); height: 100vh;
+  -webkit-font-smoothing: antialiased; text-rendering: optimizeLegibility;
+}
+a { color: inherit; text-decoration: none; }
+b { font-weight: 750; color: var(--text); }
+.mono { font-family: var(--mono); }
+.nw { white-space: nowrap; }
+
+/* ---- the bar: the G, the chapters, live or the replay's window ---- */
+.top {
+  height: calc(var(--u) * 38); padding: 0 var(--side); display: flex; align-items: stretch; gap: calc(var(--u) * 18);
+  background: var(--surface); border-bottom: 1px solid var(--border);
+}
+.top .mark { display: flex; align-items: center; flex: none; }
+.top .mark svg { width: calc(var(--u) * 19); height: auto; display: block; }
+.tabs { display: flex; gap: calc(var(--u) * 16); flex: 1; min-width: 0; font-size: calc(var(--u) * 13.5); white-space: nowrap; }
+.tabs a { display: flex; align-items: center; gap: calc(var(--u) * 5); color: var(--muted); font-weight: 550; position: relative; }
+.tabs a em { font-style: normal; font-weight: 700; font-variant-numeric: tabular-nums; }
+.tabs a:hover { color: var(--text); }
+.tabs a.on { color: var(--text); font-weight: 700; }
+.tabs a.on em { color: var(--orange); }
+.tabs a.on::after { content: ""; position: absolute; left: 0; right: 0; bottom: -1px; height: 2px; background: var(--orange); border-radius: 2px; }
+.status { display: flex; align-items: center; gap: calc(var(--u) * 7); flex: none; font-size: calc(var(--u) * 13.5); font-weight: 700;
+  color: var(--text-2); white-space: nowrap; }
+.status i { width: calc(var(--u) * 8); height: calc(var(--u) * 8); border-radius: 50%; background: var(--ok);
+  box-shadow: 0 0 0 calc(var(--u) * 3) rgb(23 134 79 / .15); }
+.status.replay { color: var(--muted); font-weight: 650; }
+.status.replay i { background: transparent; box-shadow: none; border: 1.5px solid var(--faint); }
+
+/* ---- the headline: the chapter's answer, dark then orange, one line ---- */
+.headline {
+  margin: 0; padding: calc(var(--u) * 10) var(--side) calc(var(--u) * 4); font-size: calc(var(--u) * 29);
+  font-weight: 750; letter-spacing: -0.018em; line-height: 1.2; white-space: nowrap; overflow: hidden;
+}
+.headline em { font-style: normal; color: var(--orange); }
+
+main { min-height: 0; position: relative; padding: 0 var(--side) calc(var(--u) * 10); }
+.screen { height: 100%; }
+
+/* ---- the stage: a grid of five columns (caller, request, gateway, to the system, system), one group per caller ---- */
+.stage {
+  --cols: 200fr 208fr 374fr 18fr 132fr;
+  /* --s again here, so that the stage's own --fit reaches it */
+  --s: calc(var(--u) * var(--fit, 1));
+  /* the gaps in units (a screen may set its own), which the stage widens with the height it has to spare */
+  --group-gap-n: 18; --lane-gap-n: 8;
+  --group-gap: calc(var(--s) * var(--group-gap-n)); --lane-gap: calc(var(--s) * var(--lane-gap-n));
+  position: relative; height: 100%; display: grid; grid-template-columns: var(--cols);
+}
+.band {
+  grid-column: 3; z-index: 0; margin: 0 calc(var(--s) * -10) calc(var(--s) * -4); border-radius: calc(var(--s) * 16);
+  background: var(--band); border: 1px solid var(--band-line); border-top: 0; border-top-left-radius: 0; border-top-right-radius: 0;
+}
+.band-label {
+  grid-column: 3; grid-row: 1; z-index: 1; display: flex; align-items: center; justify-content: center; gap: calc(var(--s) * 6);
+  padding: calc(var(--s) * 2) 0 calc(var(--s) * 4); font-size: calc(var(--s) * 13); line-height: 1.1; font-weight: 700; color: var(--pill-ink);
+  letter-spacing: .01em; white-space: nowrap;
+}
+.unit-probe { position: absolute; width: calc(var(--s) * 100); height: 0; visibility: hidden; pointer-events: none; }
+.group { grid-column: 1 / -1; display: grid; grid-template-columns: subgrid; row-gap: var(--lane-gap); position: relative; z-index: 1; }
+
+.card { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); box-shadow: var(--shadow); min-width: 0; }
+
+/* who: the caller, as itself or for a person, and who matters */
+.caller { grid-column: 1; align-self: center; padding: calc(var(--s) * 12); display: flex; flex-direction: column; gap: calc(var(--s) * 10); }
+.caller .who { display: flex; align-items: center; gap: calc(var(--s) * 8); min-width: 0; }
+.avatar { flex: none; width: calc(var(--s) * 28); height: calc(var(--s) * 28); border-radius: 50%; background: var(--pill-soft);
+  display: grid; place-items: center; color: var(--orange); }
+.avatar svg { width: 58%; height: 58%; }
+.caller .name { font-size: calc(var(--s) * 18.5); white-space: nowrap; font-weight: 750; line-height: 1.2; }
+.caller .as { font-size: calc(var(--s) * 18); color: var(--muted); line-height: 1.25; font-weight: 550; }
+.caller .line, .caller .quote { font-size: calc(var(--s) * 18); line-height: 1.3; color: var(--text-2); padding-top: calc(var(--s) * 9);
+  border-top: 1px solid var(--border); text-wrap: balance; }
+.caller.muted { background: transparent; box-shadow: none; border: 1.5px dashed var(--border-strong); }
+.caller.muted .name, .caller.muted .as, .caller.muted .as b { color: var(--muted); }
+.caller.muted .avatar { background: var(--surface-3); color: var(--faint); }
+.caller.muted .line, .caller.muted .line b { color: var(--muted); font-weight: 600; }
+
+/* what was asked: plain words above the arrow, the tool in mono under it */
+.ask { grid-column: 2; display: grid; grid-template-rows: 1fr auto 1fr; min-width: 0; position: relative; z-index: 1;
+  padding-left: calc(var(--s) * 17); padding-right: calc(var(--s) * 14); text-align: center; }
+/* the band reaches 10 units into this column: the request and its tool shrink before it, never touch it */
+.ask .lbl { grid-row: 1; align-self: end; font-size: calc(var(--s) * 18); font-weight: 650; line-height: 1.25;
+  padding-bottom: calc(var(--s) * 6); white-space: nowrap; overflow: hidden; }
+.ask.next .lbl { white-space: normal; text-wrap: balance; overflow: visible; }
+.ask .lbl.soft { color: var(--muted); }
+.ask .tool { grid-row: 3; align-self: start; font-family: var(--mono); font-size: calc(var(--s) * 15); color: var(--text-2);
+  line-height: 1.3; padding-top: calc(var(--s) * 6); white-space: nowrap; overflow: hidden; }
+.ask .gap { grid-row: 2; height: calc(var(--s) * 2); }
+/* a lane that waits: the guide's gesture sits on its quiet line */
+.ask.next { grid-template-rows: 1fr; align-items: center; justify-items: center; }
+.ask.next .lbl { grid-row: 1; align-self: center; padding: calc(var(--s) * 3) calc(var(--s) * 6); background: var(--bg);
+  color: var(--muted); font-weight: 600; border-radius: calc(var(--s) * 6); }
+
+/* the lines from the caller to each gateway card, drawn by ui.js once laid out */
+.branch { grid-column: 2; grid-row: 1 / -1; position: relative; pointer-events: none; z-index: 0; }
+.branch svg { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }
+.branch path.wire { fill: none; stroke: var(--line); stroke-width: calc(var(--s) * 2); stroke-linecap: round; }
+.branch path.wire.quiet { stroke: var(--border-strong); stroke-dasharray: calc(var(--s) * 5) calc(var(--s) * 5); stroke-linecap: butt; }
+.branch path.head { fill: var(--head); }
+.branch path.head.quiet { fill: var(--border-strong); }
+
+/* the gateway: the decision, the product that made it, why, and one way into Gamma */
+.gate { grid-column: 3; position: relative; z-index: 1; padding: calc(var(--s) * 8) calc(var(--s) * 12);
+  display: flex; flex-direction: column; justify-content: center; gap: calc(var(--s) * 6); }
+.gate .head { display: flex; flex-wrap: wrap; align-items: center; gap: calc(var(--s) * 6); min-width: 0; }
+.gate .head > svg { width: calc(var(--s) * 17); height: auto; flex: none; }
+/* why, balanced, then "Open in Gamma" at the bottom right of the card: beside why's last line when that line leaves it
+   room, under it when not (ui.js stage() measures the line: .below) */
+.gate .why { position: relative; font-size: calc(var(--s) * 18); line-height: 1.3; color: var(--text-2); text-wrap: balance; }
+.gate .why .gamma { position: absolute; right: 0; bottom: 0; line-height: calc(var(--s) * 23.4); }
+.gate .why.below { padding-bottom: calc(var(--s) * 19); }
+.gate .why.below .gamma { line-height: calc(var(--s) * 17); }
+.gate .extra-row { display: flex; align-items: flex-end; gap: calc(var(--s) * 12); min-width: 0; }
+.gate .extra-row .gamma { margin-left: auto; }
+.gate.ok { border-color: var(--ok-line); } .gate.deny { border-color: var(--deny-line); } .gate.wait { border-color: var(--wait-line); }
+.gate.pending { background: transparent; box-shadow: none; border: 1.5px dashed var(--border-strong); justify-content: center; }
+
+.chip { display: inline-flex; align-items: center; flex: none; font-size: calc(var(--s) * 18); font-weight: 750; line-height: 1;
+  padding: calc(var(--s) * 4.5) calc(var(--s) * 8.5); border-radius: 999px; white-space: nowrap; }
+.chip.ok { background: var(--ok-soft); color: var(--ok); }
+.chip.deny { background: var(--deny-soft); color: var(--deny); }
+.chip.wait { background: var(--wait-soft); color: var(--wait); }
+.chip.notyet { background: transparent; color: var(--muted); border: 1.5px dashed var(--border-strong); font-weight: 650;
+  font-size: calc(var(--s) * 16); }
+.product { display: inline-flex; align-items: center; min-width: 0; font-size: calc(var(--s) * 16); font-weight: 650; line-height: 1;
+  padding: calc(var(--s) * 5) calc(var(--s) * 7); border-radius: 999px; white-space: nowrap; color: var(--pill-ink);
+  background: var(--pill-soft); border: 1px solid var(--pill-line); }
+
+.gamma { flex: none; font-size: calc(var(--s) * 13); font-weight: 650; color: var(--muted); white-space: nowrap;
+  display: inline-flex; align-items: center; gap: calc(var(--s) * 4); line-height: 1.3; }
+.gamma svg { width: calc(var(--s) * 12); height: calc(var(--s) * 12); }
+.gamma:hover { color: var(--text); }
+
+/* from the gateway to the system: solid with its head when the call went on, dashed when the gateway stopped it */
+.onward { grid-column: 4; position: relative; align-self: stretch; }
+.onward::before { content: ""; position: absolute; left: 0; right: calc(var(--s) * 2); top: 50%; height: calc(var(--s) * 2);
+  transform: translateY(-50%); background: var(--line); }
+.onward::after { content: ""; position: absolute; right: 0; top: 50%; transform: translateY(-50%);
+  border-left: calc(var(--s) * 9) solid var(--head); border-top: calc(var(--s) * 5.5) solid transparent;
+  border-bottom: calc(var(--s) * 5.5) solid transparent; }
+.onward.cut::before { background: repeating-linear-gradient(90deg, var(--border-strong) 0 calc(var(--s) * 5), transparent calc(var(--s) * 5) calc(var(--s) * 10)); }
+.onward.cut::after { display: none; }
+.onward.unknown::after { border-left-color: var(--border-strong); }
+.onward.unknown::before { background: var(--border-strong); }
+
+/* the system behind the gateway: lit when the call reached it, dashed and grey when it did not */
+.sys { grid-column: 5; position: relative; z-index: 1; padding: calc(var(--s) * 8) calc(var(--s) * 7); display: flex; flex-direction: column;
+  justify-content: center; align-items: center; text-align: center; gap: calc(var(--s) * 2); }
+.sys .head { display: flex; align-items: center; gap: calc(var(--s) * 6); min-width: 0; }
+.sys .ico { flex: none; width: calc(var(--s) * 19); height: calc(var(--s) * 19); color: var(--orange); display: grid; place-items: center; }
+.sys .ico svg { width: 100%; height: 100%; }
+.sys .name { font-size: calc(var(--s) * 18); font-weight: 750; line-height: 1.2; white-space: nowrap; }
+.sys .got { font-size: calc(var(--s) * 18); line-height: 1.25; color: var(--text-2); white-space: nowrap; }
+.sys.off, .sys.idle, .sys.unknown { background: transparent; box-shadow: none; border: 1.5px dashed var(--border-strong); }
+.sys.off .ico, .sys.idle .ico, .sys.unknown .ico { color: var(--faint); }
+/* a mark in its own colors (Anthropic's) goes grey with its card */
+.sys:is(.off, .idle, .unknown) .ico path[fill] { fill: var(--faint); }
+.sys.off .name, .sys.idle .name, .sys.unknown .name { color: var(--muted); }
+.sys.off .got { color: var(--muted); font-weight: 600; }
+
+/* rich text */
+.mark-deny { color: var(--deny); font-weight: 700; }
+.mark-mask { color: var(--ok); font-family: var(--mono); font-weight: 700; }
+.strike { text-decoration: line-through; text-decoration-thickness: calc(var(--s) * 2); text-decoration-color: var(--deny); color: var(--muted); }
+
+/* ---- motion: lanes come in within 600 ms, a new decision pops ---- */
+@keyframes lane-in { from { opacity: 0; transform: translateX(calc(var(--s) * -10)); } to { opacity: 1; transform: none; } }
+@keyframes fade-in { from { opacity: 0; } to { opacity: 1; } }
+@keyframes pop { 0% { opacity: 0; transform: scale(.86); } 60% { opacity: 1; transform: scale(1.05); } 100% { transform: none; } }
+.enter { animation: lane-in 320ms cubic-bezier(.2, 0, 0, 1) both; animation-delay: var(--d, 0ms); }
+.enter-fade { animation: fade-in 320ms ease both; animation-delay: var(--d, 0ms); }
+.pop { animation: pop 300ms cubic-bezier(.2, 0, 0, 1) both; animation-delay: var(--d, 0ms); }
+@media (prefers-reduced-motion: reduce) { .enter, .enter-fade, .pop { animation: none; } }
+
+/* the record does not answer: one quiet line, bottom right */
+.notice { position: fixed; right: var(--side); bottom: calc(var(--u) * 10); font-size: calc(var(--u) * 13); font-weight: 650;
+  color: var(--muted); background: var(--surface); border: 1px solid var(--border); border-radius: 999px;
+  padding: calc(var(--u) * 5) calc(var(--u) * 12); box-shadow: var(--shadow); opacity: 0; transition: opacity .3s; pointer-events: none; }
+.notice.show { opacity: 1; }

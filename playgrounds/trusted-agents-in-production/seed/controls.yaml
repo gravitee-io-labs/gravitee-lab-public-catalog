@@ -1,0 +1,32 @@
+# The protections the demo starts with. The files of this seed say the protected state: failover on, the steps enabled.
+# On every run the seed brings each control below to the state of the mode (TRUSTED_AGENTS_IN_PRODUCTION_PROTECTIONS, SEED_PROTECTIONS for the
+# seed): "on", the default, as the files say; "off" switches them off. The models by team, the quotas, the budgets and AI
+# Routing are not controls: they are always on. The pause of the store assistant is protections/pauses.yaml.
+
+failover:                           # section 2: another provider answers when Anthropic fails
+  api: Company LLM proxy
+  failover: true
+
+guardrails:                         # section 3: a prompt that hides instructions is blocked
+  api: Company LLM proxy
+  flow: Protections
+  steps:
+    request: [Guardrails]
+
+pii:                                # section 3: card numbers and contact details are masked before the prompt leaves
+  api: Company LLM proxy
+  flow: Protections
+  steps:
+    request: [PII masking]
+
+tools:                              # section 4: each agent gets only the help desk tools of its job
+  mcp-proxy: Help desk MCP
+  flow: Tools by caller
+  steps:
+    request: [Tools by caller]
+
+refund-cap:                         # section 4: a refund above 500 USD is refused
+  policy: Refunds above 500 USD are refused
+
+approval:                           # section 4: a refund above 100 USD waits for a manager
+  approval-rule: Refunds above 100 USD wait for a customer service manager

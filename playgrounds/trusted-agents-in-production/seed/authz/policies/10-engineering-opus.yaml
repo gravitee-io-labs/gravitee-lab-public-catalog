@@ -1,0 +1,16 @@
+# The premium tier, Claude Opus 5.5, is a right of Engineering, never a default: by its name and by its alias premium. An
+# employee outside Engineering who asks for it is refused, since no policy permits it to them
+name: Engineering uses Claude Opus 5.5
+kind: GLOBAL
+type: MODEL
+status: DEPLOYED
+policy: |
+  @id("Engineering uses Claude Opus 5.5")
+  // Policy: Engineering uses Claude Opus 5.5
+  // Target: Claude Opus 5.5
+
+  permit (
+    principal in Group::"<group:Engineering>",
+    action == Action::"invoke",
+    resource in Model::"claude-opus-5-5"
+  );

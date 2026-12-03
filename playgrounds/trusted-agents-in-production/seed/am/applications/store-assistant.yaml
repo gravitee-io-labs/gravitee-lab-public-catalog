@@ -1,0 +1,19 @@
+# The store assistant answers customers alone, with no person behind it: an autonomous agent with an identity of its own.
+# Gamma's Agent Identity page lists it, with JWKS as its credential mode. It holds no secret: it signs each token request
+# with its own private key (private_key_jwt), and Access Management checks the signature with the public key the agent
+# serves. Its tokens carry act and client_profile, which name it as an agent to the authorization check
+name: "Store assistant"
+description: "Answers customers' messages in the help desk: orders, deliveries and returns. Hands refunds over to an advisor"
+type: "AGENT"
+kind: "AUTONOMOUS"
+
+clientId: "store-assistant"
+
+# A client_credentials token carries no ID token: the agent asks for no scope, and may ask for none
+scopes: []
+
+oauth:
+  tokenEndpointAuthMethod: "private_key_jwt"
+  jwksUri: "${STORE_ASSISTANT_JWKS_URL}"   # Where Access Management fetches the agent's public keys
+  grantTypes:
+    - "client_credentials"

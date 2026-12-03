@@ -1,0 +1,21 @@
+# Customer service reads the knowledge base of the help desk through the assistant: the return, delivery, refund and
+# warranty rules it answers customers with
+name: Customer Service reads the knowledge base
+kind: GLOBAL
+status: DEPLOYED
+policy: |
+  @id("Customer Service reads the knowledge base")
+  // Policy: Customer Service reads the knowledge base
+  // Target: Helpdesk
+
+  permit (
+    principal in Group::"<group:Customer Service>",
+    action == Action::"helpdesk.search_articles",
+    resource == MCPTool::"helpdesk.search_articles"
+  );
+
+  permit (
+    principal in Group::"<group:Customer Service>",
+    action == Action::"helpdesk.get_article",
+    resource == MCPTool::"helpdesk.get_article"
+  );

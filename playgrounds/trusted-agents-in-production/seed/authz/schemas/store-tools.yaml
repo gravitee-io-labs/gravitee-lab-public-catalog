@@ -1,0 +1,35 @@
+# The shape of the authorization world of the store's tools and models, for the editor: what the policies are about. The
+# engine reads policies without it
+name: Store tools
+schema: |
+  entity Group {
+    name?: String,
+  };
+  entity User in [Group] {
+    username?: String,
+    email?: String,
+  };
+  entity AgentIdentity {
+    clientId?: String,
+  };
+  entity MCPServer {};
+  entity MCPTool in [MCPServer] {};
+  // A model of the LLM proxy: an alias is a child of the model it names
+  entity Model in [Model] {};
+  // A tool call: the action is the tool's name. agent is the agent that calls on its own, from its token
+  action "get_customer", "list_customer_orders", "get_order", "get_order_history", "get_tracking", "list_refunds", "helpdesk.search_articles", "helpdesk.get_article", "catalog.list_products", "catalog.get_product", "catalog.update_product_description", "catalog.create_promo_code" appliesTo {
+    principal: [User],
+    resource: [MCPTool],
+    context: { agent?: AgentIdentity },
+  };
+  // amount is the argument of the tool call, in whole dollars, which the Studio sends to the decision
+  action "refund_order" appliesTo {
+    principal: [User],
+    resource: [MCPTool],
+    context: { agent?: AgentIdentity, amount?: Long },
+  };
+  // A prompt to a model of the LLM proxy
+  action "invoke" appliesTo {
+    principal: [User],
+    resource: [Model],
+  };

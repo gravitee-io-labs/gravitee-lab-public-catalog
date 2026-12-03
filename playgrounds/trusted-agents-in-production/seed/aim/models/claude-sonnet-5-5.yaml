@@ -1,0 +1,12 @@
+# Claude Sonnet 5.5 in the AI catalog, as the AI Models page shows it. Written by llm_proxy.py
+entityId: claude-sonnet-5-5
+source: Anthropic
+definition:
+  name: Claude Sonnet 5.5
+  queryName: "claude-sonnet-5-5"          # what the gateway sends to Anthropic
+  provider: anthropic
+  family: claude
+  contextWindow: 1000000
+  capabilities: ["text", "reasoning", "function-calling"]
+  pricing: {"inputPer1M": 2, "outputPer1M": 10, "cacheReadPer1M": 0.1, "currency": "USD"}   # USD per million tokens
+  description: "The advanced tier: long writing, analysis and code"

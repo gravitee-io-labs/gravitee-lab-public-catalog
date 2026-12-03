@@ -1,0 +1,126 @@
+x-gravitee:
+  kind: addon
+  name: LibreChat
+  category: AI
+  description: Chat client for people, with sign-in, models and MCP servers set in one file, all through the gateway
+
+services:
+
+  librechat:
+    image: registry.librechat.ai/librechat-ai/librechat:${LIBRECHAT_VERSION:-v0.8.8}
+    container_name: gio-librechat
+    restart: unless-stopped
+    depends_on:
+      mongodb:
+        condition: service_healthy
+      librechat-sso:
+        condition: service_healthy
+    volumes:
+      - ./librechat.yaml:/app/librechat.yaml:ro   # Its endpoints, MCP servers and interface: a playground mounts its own
+      - data-librechat:/app/data
+      - data-librechat-certs:/certs:ro            # The certificate of librechat-sso, which it trusts
+    environment:
+      HOST: 0.0.0.0
+      PORT: "3080"
+      DOMAIN_CLIENT: http://localhost:3080   # LibreChat, as your browser reaches it
+      DOMAIN_SERVER: http://localhost:3080
+      MONGO_URI: mongodb://mongodb:27017/${LIBRECHAT_DATABASE:-librechat}   # Its database, in the core's MongoDB
+      APP_TITLE: ${LIBRECHAT_TITLE:-LibreChat}   # The name the page shows
+      # What encrypts the credentials it stores: 64 and 32 hexadecimal characters
+      CREDS_KEY: ${LIBRECHAT_CREDS_KEY:-185ac9b072be6f45ff64c9caa71a611e8d80df6d6e5b4a870060d6dd805df943}
+      CREDS_IV: ${LIBRECHAT_CREDS_IV:-3e46bcbe3a5b67352a988233472846c7}
+      # What signs its sessions
+      JWT_SECRET: ${LIBRECHAT_JWT_SECRET:-20433e7efdd65f76a830ee0e713981deb11c4c984d5caf7d45c20310468e3cce}
+      JWT_REFRESH_SECRET: ${LIBRECHAT_JWT_REFRESH_SECRET:-d66563ed9d8847daa5fd5f2b5385b8ae1df70ceec6cefb76b6ca8740c0366b08}
+      ALLOW_EMAIL_LOGIN: ${LIBRECHAT_EMAIL_LOGIN:-true}       # Sign-in with an email and a password kept by LibreChat
+      ALLOW_REGISTRATION: ${LIBRECHAT_REGISTRATION:-true}     # Anyone who opens the page may make such an account
+      # Sign-in with an OpenID provider, off while the issuer is empty. LibreChat takes an https issuer only: for a domain
+      # of Access Management it is https://librechat-sso:8443/<domain>/oidc, and the redirect URI to give the application
+      # is http://localhost:3080/oauth/openid/callback
+      ALLOW_SOCIAL_LOGIN: "true"
+      ALLOW_SOCIAL_REGISTRATION: "true"
+      OPENID_ISSUER: ${LIBRECHAT_OPENID_ISSUER:-}
+      OPENID_CLIENT_ID: ${LIBRECHAT_OPENID_CLIENT_ID:-}
+      OPENID_CLIENT_SECRET: ${LIBRECHAT_OPENID_CLIENT_SECRET:-}
+      OPENID_SESSION_SECRET: ${LIBRECHAT_OPENID_SESSION_SECRET:-gravitee-lab-librechat-session}   # What signs the sign-in's own session
+      OPENID_SCOPE: ${LIBRECHAT_OPENID_SCOPE:-openid profile email offline_access}   # offline_access: the refresh token that keeps a person signed in
+      OPENID_CALLBACK_URL: /oauth/openid/callback
+      OPENID_BUTTON_LABEL: ${LIBRECHAT_OPENID_BUTTON:-Sign in with Gravitee AM}   # The text of the sign-in button
+      OPENID_USE_END_SESSION_ENDPOINT: "true"   # Signing out of LibreChat signs out of the provider: another person can sign in
+      OPENID_REUSE_TOKENS: "true"            # Keeps the person's tokens, for the MCP servers that are sent them
+      NODE_EXTRA_CA_CERTS: /certs/tls.crt    # Trusts librechat-sso
+      SCHEDULES_SINGLE_PROCESS: "true"   # One process, no Redis: lets its scheduler start
+      ENDPOINTS: custom,agents   # Only the endpoints of librechat.yaml: no built-in provider that asks each person for a key
+      SEARCH: "false"            # No search in past conversations: it needs a Meilisearch
+      NO_INDEX: "true"
+      # The model server of the endpoint of librechat.yaml: Ollama on this machine, or an LLM proxy of the gateway
+      LIBRECHAT_LLM_URL: ${LIBRECHAT_LLM_URL:-http://host.docker.internal:11434/v1}
+      LIBRECHAT_LLM_KEY: ${LIBRECHAT_LLM_KEY:-ollama}   # The key it sends there: Ollama checks none, an LLM proxy wants its application's
+    extra_hosts:
+      - "host.docker.internal:host-gateway"   # Reach Ollama running on this machine (also on Linux)
+    labels:
+      io.gravitee.name: LibreChat
+      io.gravitee.description: Chat client where people sign in and use the models and MCP servers set for them
+      io.gravitee.console.librechat.name: LibreChat
+      io.gravitee.console.librechat.url: http://localhost:3080
+    healthcheck:
+      test: ["CMD", "wget", "-q", "--spider", "http://127.0.0.1:3080/health"]
+      interval: 5s
+      timeout: 3s
+      retries: 30
+      start_period: 20s
+    networks:
+      - internal
+
+  librechat-certs:
+    image: alpine/openssl:${LIBRECHAT_OPENSSL_VERSION:-3.5.9}
+    container_name: gio-librechat-certs
+    entrypoint: ["sh", "-c"]
+    # Makes the certificate of librechat-sso once: self-signed, for the one name LibreChat calls
+    command:
+      - >-
+        test -f /certs/tls.crt ||
+        openssl req -x509 -newkey rsa:2048 -nodes -days 3650 -subj /CN=librechat-sso
+        -addext subjectAltName=DNS:librechat-sso -addext basicConstraints=critical,CA:TRUE
+        -keyout /certs/tls.key -out /certs/tls.crt && chmod 644 /certs/tls.key
+    volumes:
+      - data-librechat-certs:/certs
+    labels:
+      io.gravitee.name: LibreChat certificate
+      io.gravitee.description: Makes the self-signed certificate of the TLS proxy, once
+    networks:
+      - internal
+
+  librechat-sso:
+    image: nginx:${LIBRECHAT_NGINX_VERSION:-1.30-alpine}
+    container_name: gio-librechat-sso
+    restart: unless-stopped
+    depends_on:
+      librechat-certs:
+        condition: service_completed_successfully
+      am-gateway:
+        condition: service_healthy
+    ports:
+      - "127.0.0.1:3080:3080"   # LibreChat's web UI
+      - "127.0.0.1:3081:3081"   # The sign-in pages of Access Management, as LibreChat sends a browser to them
+    volumes:
+      - ./sso.conf.template:/etc/nginx/templates/default.conf.template:ro
+      - data-librechat-certs:/certs:ro
+      - ./location.js:/gravitee-lab.js:ro   # tells the Lab UI which page LibreChat is on (Reload): a copy of the Lab UI's lab-ui/frames/location.js
+    environment:
+      SSO_UPSTREAM: ${LIBRECHAT_SSO_UPSTREAM:-http://am-gateway:8092}        # The OpenID provider, as the containers reach it
+      SSO_BROWSER_URL: ${LIBRECHAT_SSO_BROWSER_URL:-http://localhost:3081}   # The same provider, as your browser reaches it: this proxy, so that the Lab UI may frame its pages
+    labels:
+      io.gravitee.name: LibreChat proxy
+      io.gravitee.description: Publishes LibreChat and serves it Access Management over TLS, which its OpenID client asks for
+    healthcheck:
+      test: ["CMD", "wget", "-q", "--spider", "--no-check-certificate", "https://127.0.0.1:8443/health"]
+      interval: 5s
+      timeout: 3s
+      retries: 20
+    networks:
+      - internal
+
+volumes:
+  data-librechat:
+  data-librechat-certs:

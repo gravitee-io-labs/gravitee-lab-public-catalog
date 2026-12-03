@@ -1,0 +1,15 @@
+# Every employee uses the company's own model, and its alias on-prem
+name: Employees use the on-prem model
+kind: GLOBAL
+type: MODEL
+status: DEPLOYED
+policy: |
+  @id("Employees use the on-prem model")
+  // Policy: Employees use the on-prem model
+  // Target: On-prem model
+
+  permit (
+    principal in Group::"<group:Employees>",
+    action == Action::"invoke",
+    resource in Model::"on-prem-model"
+  );

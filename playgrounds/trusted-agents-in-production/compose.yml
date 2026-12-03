@@ -1,0 +1,422 @@
+# Demo secrets shared by every container that needs them; change one in the shell or in this playground's .env, beside this file
+x-tap-secrets:
+  anthropic-key: &anthropic-key ${ANTHROPIC_API_KEY}                                    # Your Anthropic API key: only Gravitee holds it, the apps and agents never see it
+  apim-password: &apim-password ${TRUSTED_AGENTS_IN_PRODUCTION_APIM_PASSWORD:-admin}                             # Password of user admin in API Management and Gamma
+  am-password: &am-password ${TRUSTED_AGENTS_IN_PRODUCTION_AM_PASSWORD:-adminadmin}                              # Password of user admin in Access Management
+  demo-password: &demo-password ${TRUSTED_AGENTS_IN_PRODUCTION_PASSWORD:-HelloWorld@123}                         # Password of Sarah, David and Ethan in Access Management
+  manager-password: &manager-password ${TRUSTED_AGENTS_IN_PRODUCTION_MANAGER_PASSWORD:-HelloWorld@123}           # Password of Rachel Adams, the Customer service manager, in the Gamma Console
+  manager-password-hash: &manager-password-hash ${TRUSTED_AGENTS_IN_PRODUCTION_MANAGER_PASSWORD_HASH:-$$2a$$10$$C/BMoZ7/7jhpQ1zQwEp2Ke3Y1Li9C4v7IXDH2m/6HVIXDrYBlxFGe}   # bcrypt of that password, $2a$ prefix; in a .env: single-quoted, single $
+  it-password: &it-password ${TRUSTED_AGENTS_IN_PRODUCTION_IT_PASSWORD:-HelloWorld@123}                       # Password of Grace Holloway, the IT manager, in the Gamma Console
+  it-password-hash: &it-password-hash ${TRUSTED_AGENTS_IN_PRODUCTION_IT_PASSWORD_HASH:-$$2a$$10$$C/BMoZ7/7jhpQ1zQwEp2Ke3Y1Li9C4v7IXDH2m/6HVIXDrYBlxFGe}   # bcrypt of that password, $2a$ prefix; in a .env: single-quoted, single $
+  assistant-secret: &assistant-secret ${TRUSTED_AGENTS_IN_PRODUCTION_ASSISTANT_SECRET:-ai-assistant-secret}      # Secret of LibreChat's application in Access Management
+  # The keys that call the Company LLM proxy with an API key
+  ethan-key: &ethan-key ${TRUSTED_AGENTS_IN_PRODUCTION_ETHAN_KEY:-ethan-claude-code-key}                         # Ethan's Claude Code key on the Company LLM proxy, which the demo terminal's claude sends
+  marketing-key: &marketing-key ${TRUSTED_AGENTS_IN_PRODUCTION_MARKETING_KEY:-marketing-catalog-key}             # Key of the Marketing catalog app on the Company LLM proxy, which product-pages sends
+  onprem-token: &onprem-token ${TRUSTED_AGENTS_IN_PRODUCTION_ONPREM_TOKEN:-ollama}                               # Token the gateway sends to the on-prem model server: Ollama checks none
+  helpdesk-resource-secret: &helpdesk-resource-secret ${TRUSTED_AGENTS_IN_PRODUCTION_HELPDESK_RESOURCE_SECRET:-helpdesk-mcp-secret}   # Secret of the Help desk MCP server's resource in Access Management, which the gateway checks tokens with
+  store-tool-key: &store-tool-key ${TRUSTED_AGENTS_IN_PRODUCTION_STORE_TOOL_KEY:-store-api-tools-key}            # Key the MCP Studios call the Store API with on the gateway: no person or agent holds it
+  admin-token: &admin-token ${TRUSTED_AGENTS_IN_PRODUCTION_ADMIN_TOKEN:-tap-admin}                               # Token the guide's actions reset the data and simulate an outage with
+
+# The on-prem model in Ollama, which apps call as on-prem, which takes over standard when Anthropic fails, and which judges the auto requests no rule routed first SIMPLE or COMPLEX
+x-tap-models: &models
+  OLLAMA_MODEL: ${TRUSTED_AGENTS_IN_PRODUCTION_OLLAMA_MODEL:-gemma4:e4b-mlx}   # The model the on-prem provider runs in Ollama
+
+x-gravitee:
+  kind: playground
+  name: Trusted Agents in Production
+  category: AI
+  description: "Agents of an online store made safe to run at one AI gateway: who each agent is, which models it uses and at what cost, what data it sends, what it may do, and how to see and stop it"
+  tags: [AI Gateway, Agent Catalog, Agent Identity, LLM Proxy, FinOps, Guardrails, PII Protection, MCP Governance, Fine-Grained Authorization, Human-in-the-Loop, Kill Switch, Claude Code, Tracing]
+  duration: 30 min
+  first_start: 8 min
+  requires:
+    images:
+      APIM_VERSION: "4.14.0"
+      AM_VERSION: "4.14.0"
+    license:                                         # Each feature with the section that shows it
+      gamma-aim-module: Section 1                      # Agent Management: the agent catalog, the LLM proxy, the Studios
+      apim-llm-proxy-reactor: Section 1                # The LLM proxy
+      apim-policy-token-ratelimit: Section 5           # Token quotas, on the Employees, Autonomous agents and Developer tools plans
+      apim-policy-cost-ratelimit: Section 2            # Dollar budgets, on the Employees, Developer tools and Team apps plans from the start
+      apim-mcp-proxy-reactor: Section 1                # The MCP proxy, which the store assistant calls from the start, and its mcp-acl policy
+      apim-ai-policy-routing: Section 1                # AI Routing: the model routing rules of auto, by app, by team and by the decision model
+      gamma-aim-entrypoint-mcp-studio: Section 1       # The MCP Studios
+      gamma-aim-endpoint-tools-mcp: Section 1          # Tools of an MCP server in a Studio
+      gamma-aim-endpoint-tools-http: Section 1         # The Store API's operations as tools
+      gamma-authz-module: Section 1                    # Authorization Management: which team may use which model, then the tool calls
+      gamma-authz-policy-pep: Section 1                # The check the gateway runs on every employee's prompt and every tool call
+      gamma-authz-service-pdp: Section 1               # The engine that decides
+      apim-ai-resource-model-token-classification: Section 3   # The model that finds personal data
+      apim-policy-pii-filtering: Section 3             # Masking of personal data
+      gamma-aim-endpoint-tools-arazzo: Section 4       # The refund_order workflow: read the order, then refund
+      gamma-authz-reactor: Section 4                   # The reactor of Authorization Management's Authz APIs (AuthZEN)
+      gamma-aim-hitl: Section 4                        # Human approval: a refund waits for a person
+    host:
+      - name: Ollama with ${TRUSTED_AGENTS_IN_PRODUCTION_OLLAMA_MODEL:-gemma4:e4b-mlx}
+        check: http://localhost:11434/api/tags
+        expect: ${TRUSTED_AGENTS_IN_PRODUCTION_OLLAMA_MODEL:-gemma4:e4b-mlx}
+        help: Install Ollama (ollama.com/download), then run `ollama pull ${TRUSTED_AGENTS_IN_PRODUCTION_OLLAMA_MODEL:-gemma4:e4b-mlx}`; the containers must be able to reach it (Troubleshooting, Ollama)
+  tested:                                            # The versions every section was played on, end to end
+    - APIM_VERSION: "4.14.0"
+      AM_VERSION: "4.14.0"
+      AM_REGISTRY: graviteeio
+      APIM_REGISTRY: graviteeio
+  consoles: [gamma-ui, librechat, tap-helpdesk, tap-store-assistant]
+  terminal: tap-console
+  accounts:
+    - for: Gamma Console
+      username: admin
+      password: *apim-password
+    - for: Access Management Console
+      username: admin
+      password: *am-password
+    - for: "Rachel Adams, Customer service manager, in the Gamma Console"
+      username: rachel
+      password: *manager-password
+    - for: "Grace Holloway, IT manager, in the Gamma Console"
+      username: grace
+      password: *it-password
+    - for: "Sarah Mitchell, Customer service"
+      username: sarah@store.test
+      password: *demo-password
+    - for: "David Kim, Marketing"
+      username: david@store.test
+      password: *demo-password
+    - for: "Ethan Brooks, Engineering"
+      username: ethan@store.test
+      password: *demo-password
+    - for: "Company LLM proxy: Ethan's Claude Code key"
+      key: *ethan-key
+    - for: "Company LLM proxy: Marketing catalog app key"
+      key: *marketing-key
+
+x-tap-healthcheck: &healthcheck
+  test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://localhost:8000/health')"]
+  interval: 5s
+  timeout: 3s
+  retries: 20
+
+include:
+  - ../../addons/gamma-tracing/compose.yml   # Gamma Tracing: the trace of an agent's run, step by step
+  - ../../addons/librechat/compose.yml                   # LibreChat: the AI assistant, which employees sign in to
+
+services:
+
+  tap-store:
+    image: ghcr.io/gravitee-io-labs/gravitee-lab-public-catalog/trusted-agents-in-production-tap-store:latest
+    build: ./apps/store
+    pull_policy: ${TRUSTED_AGENTS_IN_PRODUCTION_PULL_POLICY:-build}   # build: build it here at each start; always: pull it, build it here if it cannot be pulled
+    container_name: gio-tap-store
+    restart: unless-stopped
+    environment:
+      ADMIN_TOKEN: *admin-token
+      ALLOWED_HOSTS: tap-store,localhost,127.0.0.1,[::1]   # The host names it answers to
+    labels:
+      io.gravitee.name: Store systems (simulated)
+      io.gravitee.description: The help desk and the product catalog as MCP servers, and the store's REST API, with sample data
+    healthcheck: *healthcheck
+    networks:
+      - internal
+
+  tap-relay:
+    image: ghcr.io/gravitee-io-labs/gravitee-lab-public-catalog/trusted-agents-in-production-tap-relay:latest
+    build: ./apps/relay
+    pull_policy: ${TRUSTED_AGENTS_IN_PRODUCTION_PULL_POLICY:-build}
+    container_name: gio-tap-relay
+    restart: unless-stopped
+    extra_hosts:
+      - "host.docker.internal:host-gateway"   # Ollama on this machine, also on Linux
+    environment:
+      <<: *models
+      ADMIN_TOKEN: *admin-token
+      OLLAMA_URL: ${OLLAMA_URL:-http://host.docker.internal:11434}   # Ollama, the local provider
+      ALLOWED_HOSTS: tap-relay,llm-egress,localhost,127.0.0.1,[::1]
+    labels:
+      io.gravitee.name: Provider relay
+      io.gravitee.description: Passes the gateway's calls to Anthropic and Ollama as they are, and simulates an outage of either
+    healthcheck: *healthcheck
+    networks:
+      internal:
+        aliases: [llm-egress]   # The address Gravitee's model providers name: the company's way out to the models
+
+  tap-store-assistant:
+    image: ghcr.io/gravitee-io-labs/gravitee-lab-public-catalog/trusted-agents-in-production-tap-store-assistant:latest
+    build: ./apps/store-assistant
+    pull_policy: ${TRUSTED_AGENTS_IN_PRODUCTION_PULL_POLICY:-build}
+    container_name: gio-tap-store-assistant
+    restart: unless-stopped
+    depends_on:
+      tap-seed:
+        condition: service_completed_successfully
+    ports:
+      - "127.0.0.1:3076:8000"   # The store assistant's status page
+    environment:
+      AM_TOKEN_URL: http://am-gateway:8092/tap/oauth/token   # Token endpoint of the domain in Access Management
+      AGENT_CLIENT_ID: store-assistant
+      AGENT_KEY_FILE: /data/agent-key.pem   # The agent's own key pair, made at its first start: it signs in with it, and holds no secret
+      HELPDESK_MCP_URL: http://apim-gateway:8082/mcp/helpdesk                   # The help desk, through the MCP proxy
+      CUSTOMER_SERVICE_MCP_URL: http://apim-gateway:8082/mcp/customer-service   # The orders and tracking, through the Customer service tools Studio
+      LLM_URL: http://apim-gateway:8082/llm                                     # The Company LLM proxy
+      LLM_MODEL: on-prem   # Many simple questions: the customers' messages stay in the company, at no price per token
+      INTERVAL_SECONDS: "15"
+      ADMIN_TOKEN: *admin-token
+      ALLOWED_HOSTS: tap-store-assistant,localhost,127.0.0.1,[::1]
+    volumes:
+      - data-tap-store-assistant:/data   # Its key pair, kept across rebuilds: Access Management keeps the public key it fetched for an hour
+    labels:
+      io.gravitee.name: Store assistant
+      io.gravitee.description: An autonomous agent that answers customers' messages in the help desk, with its own identity
+      io.gravitee.console.tap-store-assistant.name: Store assistant
+      io.gravitee.console.tap-store-assistant.url: http://localhost:3076
+    healthcheck: *healthcheck
+    networks:
+      - internal
+
+  tap-helpdesk:
+    image: ghcr.io/gravitee-io-labs/gravitee-lab-public-catalog/trusted-agents-in-production-tap-helpdesk:latest
+    build: ./apps/helpdesk
+    pull_policy: ${TRUSTED_AGENTS_IN_PRODUCTION_PULL_POLICY:-build}
+    container_name: gio-tap-helpdesk
+    restart: unless-stopped
+    depends_on:
+      tap-store:
+        condition: service_healthy
+    ports:
+      - "127.0.0.1:3078:8000"   # The help desk's screen: write to the store as a customer, read the store assistant's replies
+    environment:
+      STORE_URL: http://tap-store:8000   # The simulated help desk: its admin routes hold the conversations, the customers write to it directly
+      ADMIN_TOKEN: *admin-token          # What the store's admin routes ask for; the page never gets it
+      ALLOWED_HOSTS: tap-helpdesk,localhost,127.0.0.1,[::1]
+    labels:
+      io.gravitee.name: Help desk
+      io.gravitee.description: The help desk's screen, where you write to the store as a customer and read each conversation with the store assistant's replies
+      io.gravitee.console.tap-helpdesk.name: Help desk
+      io.gravitee.console.tap-helpdesk.url: http://localhost:3078
+    healthcheck: *healthcheck
+    networks:
+      - internal
+
+  tap-inspector:
+    image: ghcr.io/gravitee-io-labs/gravitee-lab-public-catalog/trusted-agents-in-production-tap-inspector:latest
+    build: ./apps/inspector
+    pull_policy: ${TRUSTED_AGENTS_IN_PRODUCTION_PULL_POLICY:-build}
+    container_name: gio-tap-inspector
+    restart: unless-stopped
+    depends_on:
+      tap-seed:
+        condition: service_completed_successfully
+    ports:
+      - "127.0.0.1:3077:8000"   # The Gateway inspector: the stage screen of the demo, the gateway's point of view
+    environment:
+      ES_URL: http://elasticsearch:9200          # Where the gateway reports each call: the inspector only reads it
+      MANAGEMENT_URL: http://apim-management-api:8083   # What the record does not hold (an API's audit, an approval), read with GET
+      MANAGEMENT_USER: admin
+      MANAGEMENT_PASSWORD: *apim-password
+      PROTECTIONS_URL: http://tap-protections:8000   # Which protections are on (GET), for the screens' ON chips
+      ADMIN_TOKEN: *admin-token                  # reset-demo's mark of where the demo starts; the protections service asks for it too
+      ALLOWED_HOSTS: tap-inspector,localhost,127.0.0.1,[::1]
+    labels:
+      io.gravitee.name: Gateway inspector
+      io.gravitee.description: The gateway's point of view, live, read from its own record
+      io.gravitee.console.tap-inspector.name: Gateway inspector
+      io.gravitee.console.tap-inspector.url: http://localhost:3077
+    healthcheck: *healthcheck
+    networks:
+      - internal
+
+  tap-console:
+    image: ghcr.io/gravitee-io-labs/gravitee-lab-public-catalog/trusted-agents-in-production-tap-console:latest
+    build: ./apps/console
+    pull_policy: ${TRUSTED_AGENTS_IN_PRODUCTION_PULL_POLICY:-build}
+    container_name: gio-tap-console
+    restart: unless-stopped
+    entrypoint: ["sleep", "infinity"]   # It serves nothing: it waits for the terminal of the guide
+    volumes:
+      - ./console:/console:ro
+    environment:
+      ENV: /console/profile                                 # The commands the guide's Run blocks call, read by sh at its start
+      ADMIN_TOKEN: *admin-token
+      STORE_URL: http://tap-store:8000                      # The simulated store systems
+      RELAY_URL: http://tap-relay:8000                      # The relay in front of the model providers
+      ASSISTANT_URL: http://tap-store-assistant:8000        # The store assistant
+      PROTECTIONS_URL: http://tap-protections:8000          # The service that switches a protection, for protection and reset-demo
+      ASSISTANT_RESET_URL: http://tap-assistant-reset:8000/chats/reset   # LibreChat's reset, which empties its conversations
+      LLM_URL: http://apim-gateway:8082/llm                 # The Company LLM proxy, which product-pages calls as the Marketing catalog app
+      MARKETING_KEY: *marketing-key
+      # Claude Code, as Ethan runs it: every call goes to the Company LLM proxy with his key, sent as a Bearer token
+      ANTHROPIC_BASE_URL: http://apim-gateway:8082/llm
+      ANTHROPIC_AUTH_TOKEN: *ethan-key
+      # Claude models by their names, never a tier the on-prem model also serves: Anthropic does not support Claude Code on
+      # other models. Its background tasks (a session's title) take Claude Haiku 5.5, Claude Code's own default
+      ANTHROPIC_MODEL: claude-sonnet-5-5   # The model Claude Code starts on; /model opus gives Engineering Claude Opus 5.5
+      CLAUDE_CODE_DISABLE_NONESSENTIAL_TRAFFIC: "1"   # No call outside the gateway: no telemetry, error reports or update checks
+    labels:
+      io.gravitee.name: Demo terminal
+      io.gravitee.description: Plays what happens outside the gateway, runs Claude Code as Ethan, and puts the demo back as it starts
+    networks:
+      - internal
+
+  tap-protections:
+    image: ghcr.io/gravitee-io-labs/gravitee-lab/seeder:latest   # The seed's image, which tap-seed builds or pulls: the controls are switched by the seed's own code
+    pull_policy: never
+    container_name: gio-tap-protections
+    restart: unless-stopped
+    entrypoint: ["python", "/protections/server.py"]
+    volumes:
+      - ./protections:/protections:ro
+      - ./seed:/seed:ro      # Seed/controls.yaml, read on every call
+      - ./.state:/state      # The seed's record, which says which API and which policy the seed made
+    environment:
+      PYTHONPATH: /app       # The seed's code, in its image
+      APIM_MANAGEMENT_URL: http://apim-management-api:8083
+      APIM_USERNAME: admin
+      APIM_PASSWORD: *apim-password
+      ADMIN_TOKEN: *admin-token
+      SEED_WAIT_GATEWAY: "1"   # The answer comes once the gateway has taken the deployment
+      REDIS_URL: redis://redis:6379                      # The core's Redis, where the gateway counts the budgets and quotas: reset-demo empties them
+      REDIS_PASSWORD: ${REDIS_PASSWORD:-redispassword}   # The core's Redis password
+    labels:
+      io.gravitee.name: Protections
+      io.gravitee.description: Switches one protection in Gravitee and deploys it, for reset-demo and the guide's terminal
+    healthcheck: *healthcheck
+    networks:
+      - internal
+
+  tap-seed:
+    image: ghcr.io/gravitee-io-labs/gravitee-lab/seeder:latest
+    build: ../../../../../seeder
+    pull_policy: ${TRUSTED_AGENTS_IN_PRODUCTION_PULL_POLICY:-build}
+    container_name: gio-tap-seed
+    restart: "no"
+    depends_on:
+      apim-management-api:
+        condition: service_healthy
+      apim-gateway:
+        condition: service_healthy
+      tap-store:
+        condition: service_healthy
+      tap-relay:
+        condition: service_healthy
+      am-management-api:
+        condition: service_healthy
+      am-gateway:
+        condition: service_healthy
+    volumes:
+      - ./seed:/seed:ro
+      - ./.state:/state   # What the seed created, to remove it later
+    environment:             # Endpoints and credentials: a seed file names each address by a variable, never a container
+      <<: *models
+      APIM_MANAGEMENT_URL: http://apim-management-api:8083
+      APIM_USERNAME: admin
+      APIM_PASSWORD: *apim-password
+      AM_MANAGEMENT_URL: http://am-management-api:8093   # The Management API of Access Management
+      AM_USERNAME: admin
+      AM_PASSWORD: *am-password
+      GAMMA_AM_URL: http://am-management-api:8093        # Access Management's Management API, as API Management reaches it
+      AM_GATEWAY_URL: http://am-gateway:8092             # Access Management's gateway, as the API gateway reaches it
+      AM_PUBLIC_URL: http://localhost:8092               # Access Management's gateway, as your browser reaches it
+      APIM_GATEWAY_URL: http://localhost:8082            # The gateway, as you reach it
+      GATEWAY_INTERNAL_URL: http://apim-gateway:8082     # The gateway, as the seed reaches it
+      SEED_WAIT_GATEWAY: "1"                             # The seed ends when the gateway serves what it deployed
+      GATEWAY_READY_TIMEOUT: "600"                       # Seconds the seed waits for the gateway: the first start downloads the AI models
+      ANTHROPIC_API_KEY: *anthropic-key
+      ANTHROPIC_URL: http://llm-egress:8000/anthropic       # Anthropic, through the relay, as the gateway reaches it
+      ONPREM_URL: http://llm-egress:8000/ollama/v1          # Ollama, through the relay, as the gateway reaches it
+      ONPREM_TOKEN: *onprem-token
+      STORE_URL: http://tap-store:8000                      # The store's MCP servers, as the gateway reaches them
+      STORE_API_URL: http://tap-store:8000/store-api        # The Store API, as the gateway reaches it
+      STORE_TOOL_KEY: *store-tool-key
+      HELPDESK_RESOURCE_SECRET: *helpdesk-resource-secret
+      TRUSTED_AGENTS_IN_PRODUCTION_PASSWORD: *demo-password
+      TRUSTED_AGENTS_IN_PRODUCTION_ASSISTANT_SECRET: *assistant-secret
+      STORE_ASSISTANT_JWKS_URL: http://tap-store-assistant:8000/.well-known/jwks.json   # The store assistant's public keys, as Access Management reaches them
+      ETHAN_KEY: *ethan-key
+      MARKETING_KEY: *marketing-key
+      ASSISTANT_URL: http://localhost:3080               # LibreChat, as your browser reaches it
+      REDIS_URL: redis://redis:6379                      # The core's Redis, where the gateway counts budgets and quotas
+      REDIS_PASSWORD: ${REDIS_PASSWORD:-redispassword}   # The core's Redis password
+      SEED_PROTECTIONS: ${TRUSTED_AGENTS_IN_PRODUCTION_PROTECTIONS:-on}           # on: every protection of seed/controls.yaml on from the start; off: all switched off. Re-seed applies a change
+    labels:
+      io.gravitee.name: Playground seed
+      io.gravitee.description: Sets up the AI catalog, the Company LLM proxy, the Help desk MCP proxy, the MCP Studios, the Store API and its tools, the identities and the authorization policies
+      io.gravitee.role: seed
+    networks:
+      - internal
+
+  tap-assistant-reset:   # Empties LibreChat's accounts before it starts, then its conversations on reset-demo (librechat/reset.js)
+    image: mongo:${MONGODB_VERSION:-8.0.34}
+    container_name: gio-tap-assistant-reset
+    restart: unless-stopped
+    depends_on:
+      mongodb:
+        condition: service_healthy
+    volumes:
+      - ./librechat/reset.js:/reset/reset.js:ro
+    command: ["mongosh", "--quiet", "mongodb://mongodb:27017/librechat", "--file", "/reset/reset.js"]
+    environment:
+      ADMIN_TOKEN: *admin-token
+    healthcheck:
+      test: ["CMD", "mongosh", "--nodb", "--quiet", "--eval", "fetch('http://localhost:8000/health').then(r => process.exit(r.ok ? 0 : 1), () => process.exit(1))"]
+      interval: 5s
+      timeout: 5s
+      retries: 20
+    labels:
+      io.gravitee.name: Assistant reset
+      io.gravitee.description: Empties LibreChat's accounts before it starts, and its conversations when the demo is reset
+    networks:
+      - internal
+
+  librechat:                 # The add-on's service, set for this demo: sign-in with Access Management, the Company LLM proxy, the MCP servers
+    depends_on:
+      tap-assistant-reset:
+        condition: service_healthy
+    volumes:
+      - ./librechat/librechat.yaml:/app/librechat.yaml:ro
+      - ./librechat/gravitee-mark.svg:/app/client/dist/assets/gravitee-mark.svg:ro   # The icon of the sign-in button
+    environment:
+      APP_TITLE: AI assistant
+      ALLOW_EMAIL_LOGIN: "false"         # Sign-in with Access Management only
+      ALLOW_REGISTRATION: "false"
+      OPENID_ISSUER: https://librechat-sso:8443/tap/oidc   # The domain of Access Management, through the add-on's TLS proxy
+      OPENID_CLIENT_ID: ai-assistant
+      OPENID_CLIENT_SECRET: *assistant-secret
+      OPENID_BUTTON_LABEL: Sign in with your company SSO   # Short enough for one line on LibreChat's 370 px sign-in card
+      OPENID_IMAGE_URL: /assets/gravitee-mark.svg   # The sign-in is Gravitee Access Management's, in place of the generic OpenID icon
+      OPENID_USERNAME_CLAIM: preferred_username
+      OPENID_NAME_CLAIM: name
+      LIBRECHAT_LLM_URL: http://apim-gateway:8082/llm             # The Company LLM proxy
+      LIBRECHAT_LLM_KEY: ${LIBRECHAT_LLM_KEY:-not-used}   # Not used: the Employees plan reads the person's token, which LibreChat sends in its place
+      GATEWAY_MCP_URL: http://apim-gateway:8082/mcp   # The gateway's MCP servers: customer-service and marketing (Studios that check every tool call), helpdesk (MCP proxy)
+
+  apim-gateway:
+    volumes:
+      - data-tap-gateway-models:/opt/graviteeio-gateway/models   # The AI models downloaded on first start (about 235 MB)
+    environment:
+      gravitee_http_requestTimeout: "120000"   # An on-prem model's long answer passes the 30 s default: as long as the proxy's endpoints wait
+      gravitee_reporters_elasticsearch_bulk_flush_interval: "1"           # Seconds between sends of the logs (5 by default): a call shows in Gamma's logs about a second after it
+      gravitee_reporters_elasticsearch_settings_refresh_interval: "1s"    # How soon a log can be searched, for the indexes the reporter creates (5s by default)
+
+  apim-management-api:
+    environment:
+      gravitee_user_login_defaultApplication: "false"   # No empty "Default application" for admin at its first sign-in: every application of the demo is a consumer the chapters name
+      gravitee_logging_user_displayed: "true"           # Display end user on API Logging: the person in the analytics of each call
+      # Rachel Adams, the Customer service manager (fictional), after users 0 to 3; the empty `user` key declares it
+      gravitee_security_providers_0_users_4_user: ""
+      gravitee_security_providers_0_users_4_username: rachel
+      gravitee_security_providers_0_users_4_password: *manager-password-hash
+      gravitee_security_providers_0_users_4_roles: ORGANIZATION:USER,ENVIRONMENT:USER
+      gravitee_security_providers_0_users_4_firstname: Rachel
+      gravitee_security_providers_0_users_4_lastname: Adams
+      gravitee_security_providers_0_users_4_email: rachel@store.test
+      # Grace Holloway, the IT manager (fictional), who answers for the AI assistant
+      gravitee_security_providers_0_users_5_user: ""
+      gravitee_security_providers_0_users_5_username: grace
+      gravitee_security_providers_0_users_5_password: *it-password-hash
+      gravitee_security_providers_0_users_5_roles: ORGANIZATION:USER,ENVIRONMENT:USER
+      gravitee_security_providers_0_users_5_firstname: Grace
+      gravitee_security_providers_0_users_5_lastname: Holloway
+      gravitee_security_providers_0_users_5_email: grace@store.test
+
+volumes:
+  data-tap-gateway-models:
+  data-tap-store-assistant:

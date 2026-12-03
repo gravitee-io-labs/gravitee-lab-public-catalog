@@ -1,0 +1,18 @@
+/* 04 Tools and actions: the tool list's one number, 10 -> 4, and the risky tools it removed, struck */
+/* five lanes: a narrower caller card leaves the gateway room for "Refunded" and "Authorization Management" on one row */
+.screen-tools .caller { padding-left: calc(var(--s) * 9); padding-right: calc(var(--s) * 9); }
+/* the longest request ("Export conversations") opens its caller's lanes, above the branch: it may start closer to it */
+.screen-tools .ask { padding-left: calc(var(--s) * 10); }
+.screen-tools .count { display: flex; align-items: baseline; gap: calc(var(--s) * 7); font-weight: 800; line-height: 1; }
+.screen-tools .count .from { font-size: calc(var(--s) * 30); color: var(--muted); }
+.screen-tools .count .to { font-size: calc(var(--s) * 30); color: var(--red); }
+/* before MCP ACL: every tool, in the text color; the risky ones among them in red */
+.screen-tools .count .all { font-size: calc(var(--s) * 30); color: var(--text); }
+.screen-tools .count .to-arrow { width: calc(var(--s) * 22); height: calc(var(--s) * 12); color: var(--orange); align-self: center; }
+.screen-tools .count .unit { font-size: calc(var(--s) * 18); font-weight: 700; color: var(--text-2); margin-left: calc(var(--s) * 2); }
+.screen-tools .risky { display: flex; flex-wrap: wrap; column-gap: calc(var(--s) * 10); font-family: var(--mono);
+  font-size: calc(var(--s) * 15); line-height: 1.35; }
+.screen-tools .risky span { white-space: nowrap; }
+.screen-tools .risky .gone { color: var(--muted); text-decoration: line-through; text-decoration-thickness: calc(var(--s) * 2);
+  text-decoration-color: var(--deny); }
+.screen-tools .risky .kept { color: var(--deny); font-weight: 600; }

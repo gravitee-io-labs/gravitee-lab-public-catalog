@@ -1,0 +1,11 @@
+# On-prem model in the AI catalog, as the AI Models page shows it. Written by llm_proxy.py
+entityId: on-prem-model
+source: On-prem
+definition:
+  name: On-prem model
+  queryName: "${OLLAMA_MODEL}"          # what the gateway sends to On-prem
+  provider: on-prem
+  family: on-prem
+  capabilities: ["text", "function-calling"]
+  pricing: {"inputPer1M": 0, "outputPer1M": 0, "currency": "USD"}   # USD per million tokens
+  description: "The model the company runs on its own servers: no data leaves, no price per token"

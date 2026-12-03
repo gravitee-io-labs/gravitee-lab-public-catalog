@@ -1,0 +1,4 @@
+# The company's sign-in, which every employee uses: the domain tap of Access Management. The AI assistant's client id is one
+# of its clients, which the AI catalog takes as the agent's identity as it is given: Gamma calls no provider
+name: Company SSO
+issuerUrl: "${AM_PUBLIC_URL}/tap/oidc"   # the issuer Access Management announces for the domain, as your browser reaches it

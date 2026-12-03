@@ -1,0 +1,7 @@
+# The help desk SaaS the store already uses, with its own MCP server (simulated here), registered as Add MCP server does:
+# the seed reads what the server offers, as Verify URL would (this lab lets the platform's discovery reach a private address
+# too), and imports it. The entity id and the tool ids are made of the slug of the name the server gives itself, Helpdesk
+name: Helpdesk
+entityId: mcp-server.helpdesk
+endpoint: ${STORE_URL}/helpdesk/mcp      # what the gateway calls, and what the seed discovers from
+description: "The help desk customer service works in: customers' conversations, replies, handovers and the knowledge base"

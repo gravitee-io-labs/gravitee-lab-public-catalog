@@ -1,0 +1,7 @@
+# The store's product catalog, with its own MCP server, registered as Add MCP server does: the seed reads what the server
+# offers, as Verify URL would, and imports it. The entity id and the tool ids are made of the slug of the name the server
+# gives itself, Catalog
+name: Catalog
+entityId: mcp-server.catalog
+endpoint: ${STORE_URL}/catalog/mcp      # what the gateway calls, and what the seed discovers from
+description: "The store's product catalog: products, their pages and the promo codes"

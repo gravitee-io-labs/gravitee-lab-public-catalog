@@ -1,0 +1,32 @@
+# The Marketing team writes the product pages and makes the promo codes through the assistant
+name: Marketing manages the catalog
+kind: GLOBAL
+status: DEPLOYED
+policy: |
+  @id("Marketing manages the catalog")
+  // Policy: Marketing manages the catalog
+  // Target: Catalog
+
+  permit (
+    principal in Group::"<group:Marketing>",
+    action == Action::"catalog.list_products",
+    resource == MCPTool::"catalog.list_products"
+  );
+
+  permit (
+    principal in Group::"<group:Marketing>",
+    action == Action::"catalog.get_product",
+    resource == MCPTool::"catalog.get_product"
+  );
+
+  permit (
+    principal in Group::"<group:Marketing>",
+    action == Action::"catalog.update_product_description",
+    resource == MCPTool::"catalog.update_product_description"
+  );
+
+  permit (
+    principal in Group::"<group:Marketing>",
+    action == Action::"catalog.create_promo_code",
+    resource == MCPTool::"catalog.create_promo_code"
+  );

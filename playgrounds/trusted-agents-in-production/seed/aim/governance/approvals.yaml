@@ -1,0 +1,16 @@
+# The store's refund rule: above 100 USD a customer service manager decides. The assistant prepares the refund, and the
+# call waits for the manager. On from the start (controls.yaml: approval). Above 500 USD no one refunds through the
+# assistant: the gateway runs the approval before the authorization policy, so the rule stops at 500 and leaves the larger
+# refunds to the policy, which refuses them without asking a manager for nothing
+rules:
+  - name: Refunds above 100 USD wait for a customer service manager
+    description: An advisor refunds up to 100 USD alone. From there to 500 USD, a customer service manager approves or rejects each refund before it runs
+    tool: refund_order
+    when:
+      - {path: amount, operator: GT, value: "100"}
+      - {path: amount, operator: LTE, value: "500"}
+    approvers:
+      - {group: Customer service managers}
+      - {user: admin}                  # the presenter, who plays the manager on stage from the console's own account
+    timeToDecideSeconds: 14400         # 4 hours, within a working day: the refund is refused if nobody decides by then
+    priority: 100

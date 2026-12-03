@@ -1,0 +1,65 @@
+/* 00 Live: the map in the stage's first row (callers, the gateway's entrypoints in its band, the systems), the
+   calls as dots along its roads, then the last decisions as one-line lanes */
+
+/* the band's label stays at the top of the band, above the map */
+.screen-live .band-label { align-self: start; }
+
+.screen-live .lv-map {
+  grid-row: 1; grid-column: 1 / -1; position: relative; z-index: 1; display: grid; grid-template-columns: subgrid;
+  grid-template-rows: auto auto; padding-top: calc(var(--s) * 21); row-gap: calc(var(--s) * 10);
+  margin-bottom: calc(var(--s) * 5);
+}
+.screen-live .lv-svg { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; pointer-events: none; z-index: 0; }
+.screen-live .lv-svg .road { fill: none; stroke: var(--line); stroke-width: calc(var(--s) * 2); stroke-linecap: round; }
+.screen-live .lv-svg .road.quiet { stroke: var(--border-strong); stroke-dasharray: calc(var(--s) * 5) calc(var(--s) * 5); stroke-linecap: butt; }
+.screen-live .lv-svg .head { fill: var(--head); }
+.screen-live .lv-svg .head.quiet { fill: var(--border-strong); }
+.screen-live .lv-svg .dot { stroke: var(--surface); stroke-width: calc(var(--s) * 1.5); }
+.screen-live .lv-svg .dot.faint { stroke: none; }
+.screen-live .lv-svg .dot.fade { transition: opacity 600ms ease; opacity: 0; }
+.screen-live .lv-svg .dot.stopped { stroke: var(--deny-soft); stroke-width: calc(var(--s) * 5); }
+
+.screen-live .lv-callers, .screen-live .lv-entries, .screen-live .lv-systems {
+  grid-row: 1; position: relative; z-index: 1; display: flex; flex-direction: column; justify-content: center;
+  gap: calc(var(--s) * 8);
+}
+.screen-live .lv-callers { grid-column: 1 / 3; align-items: flex-start; }
+.screen-live .lv-entries { grid-column: 3; }
+.screen-live .lv-systems { grid-column: 5; }
+.screen-live .lv-svg .track { fill: none; stroke: none; }
+
+/* a caller, on one line */
+.screen-live .lv-caller { display: flex; align-items: center; gap: calc(var(--s) * 8); white-space: nowrap;
+  padding: calc(var(--s) * 6) calc(var(--s) * 14) calc(var(--s) * 6) calc(var(--s) * 7); }
+.screen-live .lv-caller .name { font-size: calc(var(--s) * 18.5); font-weight: 750; line-height: 1.2; }
+.screen-live .lv-caller .as { font-size: calc(var(--s) * 18); font-weight: 550; color: var(--muted); line-height: 1.2; margin-left: calc(var(--s) * -2); }
+.screen-live .lv-caller .chip { margin-left: calc(var(--s) * 2); }
+.screen-live .lv-caller.muted { background: transparent; box-shadow: none; border: 1.5px dashed var(--border-strong); }
+.screen-live .lv-caller.muted .name, .screen-live .lv-caller.muted .as, .screen-live .lv-caller.muted .as b { color: var(--muted); }
+.screen-live .lv-caller.muted .avatar { background: var(--surface-3); color: var(--faint); }
+
+/* an entrypoint of the gateway, and the protections on there */
+/* its names and pills flow on as few rows as they need: a pill beside the name when there is room */
+.screen-live .lv-entry { padding: calc(var(--s) * 5) calc(var(--s) * 13); display: flex; flex-wrap: wrap; align-items: center;
+  gap: calc(var(--s) * 4) calc(var(--s) * 8); min-height: calc(var(--s) * 40); }
+.screen-live .lv-entry .product { padding-top: calc(var(--s) * 4); padding-bottom: calc(var(--s) * 4); }
+.screen-live .lv-entry .names { display: contents; }
+.screen-live .lv-entry .name { font-size: calc(var(--s) * 18); font-weight: 750; line-height: 1.25; white-space: nowrap; }
+.screen-live .lv-entry .more { font-size: calc(var(--s) * 18); font-weight: 600; color: var(--muted); line-height: 1.25; white-space: nowrap; }
+.screen-live .lv-entry .pills { display: contents; }
+
+/* a system's name may take two lines here ("On-prem model"), on the map and in the lanes */
+.screen-live .sys .name { white-space: normal; text-wrap: balance; }
+.screen-live .lv-systems .sys { padding-top: calc(var(--s) * 9); padding-bottom: calc(var(--s) * 9); }
+
+/* the line over the last decisions, and the one way into Gamma's logs */
+.screen-live .lv-label { grid-row: 2; grid-column: 1 / 3; align-self: end; font-size: calc(var(--s) * 13); font-weight: 700;
+  color: var(--muted); letter-spacing: .01em; line-height: 1.1; }
+.screen-live .lv-link { grid-row: 2; grid-column: 3; justify-self: end; align-self: end; line-height: 1.1; }
+
+/* the lanes: one line each, close together under the map; the decision and its product on one row, the request close
+   to its caller */
+.screen-live .stage { --group-gap-n: 12; }
+.screen-live .caller { padding: calc(var(--s) * 9) calc(var(--s) * 10); }
+.screen-live .gate { padding-left: calc(var(--s) * 12); padding-right: calc(var(--s) * 12); }
+.screen-live .ask { padding-left: calc(var(--s) * 10); }

@@ -1,0 +1,23 @@
+/* 05 Watch and stop: the duplicates' one number over its curve, in the gateway card of the replies */
+.screen-stop .tally { flex: 1 1 auto; min-width: 0; display: flex; flex-direction: column; gap: calc(var(--s) * 6); }
+.screen-stop .tally .count { display: flex; align-items: baseline; gap: calc(var(--s) * 7); line-height: 1; white-space: nowrap; }
+.screen-stop .tally .n { font-size: calc(var(--s) * 30); font-weight: 800; color: var(--red); }
+.screen-stop .tally .unit { font-size: calc(var(--s) * 18); font-weight: 700; color: var(--text-2); }
+.screen-stop .spark-box { position: relative; }
+.screen-stop .spark { display: block; width: 100%; height: calc(var(--s) * 40); overflow: visible; }
+/* "Paused" at the dashed tick of the first 401, under the flat line, in the Paused chip's red: on its right, on its
+   left near the end */
+.screen-stop .spark-box .paused { position: absolute; top: calc(var(--s) * 9); margin-left: calc(var(--s) * 5);
+  font-size: calc(var(--s) * 13); font-weight: 750; line-height: 1; color: var(--deny); white-space: nowrap; }
+.screen-stop .spark-box .paused.left { transform: translateX(calc(-100% - var(--s) * 10)); }
+.screen-stop .spark .area { fill: var(--deny-soft); }
+.screen-stop .spark .base { fill: none; stroke: var(--border); stroke-width: 1px; vector-effect: non-scaling-stroke; }
+.screen-stop .spark .line { fill: none; stroke: var(--red); stroke-width: calc(var(--s) * 2.2); stroke-linejoin: round;
+  vector-effect: non-scaling-stroke; }
+.screen-stop .spark .after { fill: none; stroke: var(--faint); stroke-width: calc(var(--s) * 2.2); vector-effect: non-scaling-stroke; }
+.screen-stop .spark .stop { fill: none; stroke: var(--muted); stroke-width: calc(var(--s) * 1.5);
+  stroke-dasharray: calc(var(--s) * 3) calc(var(--s) * 3); vector-effect: non-scaling-stroke; }
+/* why says one sentence per line: the pause, then its next call */
+.screen-stop .gate .why .text { white-space: pre-line; }
+/* a narrower caller card leaves the system card room for the model that answered ("Claude Haiku 4.5") */
+.screen-stop .caller { padding-left: calc(var(--s) * 10); padding-right: calc(var(--s) * 10); }

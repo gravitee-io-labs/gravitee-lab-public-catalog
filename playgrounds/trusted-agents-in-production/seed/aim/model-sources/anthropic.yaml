@@ -1,0 +1,8 @@
+# Where the AI catalog's Anthropic models are served, as the console's AI Models > Add models makes it.
+# Written by llm_proxy.py with the models and the LLM proxy's providers
+name: Anthropic
+kind: anthropic
+baseUrl: "${ANTHROPIC_URL}"
+format: ANTHROPIC
+auth: {"type": "API_KEY", "headerName": "x-api-key"}
+needs: ANTHROPIC_API_KEY

@@ -1,0 +1,12 @@
+/* 02 Models and cost: the batch's budget, its one number, beside a thin bar of the pages that spent it */
+.screen-models .budget { flex: 1; min-width: 0; display: flex; align-items: center; gap: calc(var(--s) * 10); }
+.screen-models .budget .value { flex: none; font-size: calc(var(--s) * 22); font-weight: 800; line-height: 1.1; color: var(--text);
+  white-space: nowrap; }
+.screen-models .budget.spent .value { color: var(--red); }
+.screen-models .budget .bar { position: relative; flex: 1; min-width: calc(var(--s) * 60); height: calc(var(--s) * 8);
+  border-radius: 999px; background: var(--surface-3); overflow: hidden; }
+/* each page a segment, a hairline of the card between two */
+.screen-models .budget .bar i { position: absolute; top: 0; bottom: 0; background: var(--orange);
+  border-right: calc(var(--s) * 1.5) solid var(--surface); }
+.screen-models .budget .bar i:last-child { border-right: 0; }
+.screen-models .budget.spent .bar i { background: var(--red); }

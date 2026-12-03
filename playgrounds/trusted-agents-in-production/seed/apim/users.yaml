@@ -1,0 +1,14 @@
+# Rachel Adams, the customer service manager, and Grace Holloway, the IT manager: users of the Gamma Console, of the
+# management API's configuration (memory), with the passwords TRUSTED_AGENTS_IN_PRODUCTION_MANAGER_PASSWORD and TRUSTED_AGENTS_IN_PRODUCTION_IT_PASSWORD. Their groups give each
+# a row before their first sign-in: a sponsor of the AI catalog is a user the platform knows
+users:
+  - source: "memory"
+    sourceId: "rachel"
+    email: "rachel@store.test"
+    firstname: "Rachel"
+    lastname: "Adams"
+  - source: "memory"
+    sourceId: "grace"
+    email: "grace@store.test"
+    firstname: "Grace"
+    lastname: "Holloway"
