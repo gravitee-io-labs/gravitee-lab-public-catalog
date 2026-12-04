@@ -19,12 +19,14 @@ budgets:                              # the workspace starts with the first one
     period: HOUR
     requestRate: {limit: 20, period: MINUTE}
 
-components:
-  - provider: acme-bank-ollama        # the slug of the provider in the catalog
+components:                           # an endpoint of its own: from 4.14 a workspace no longer takes a provider of seed/aim/providers
+  - name: acme-bank-ollama
+    provider: OPEN_AI_COMPATIBLE
+    target: ${OLLAMA_URL}/v1          # where Gravitee reaches Ollama, which checks no key
     prefixPolicy: NO_PREFIX           # callers ask for `smart`, never for the provider's name
-    models:
-      - {name: "qwen3:1.7b", aliases: [smart]}
-      - {name: "qwen3:0.6b", aliases: [lite]}
+    models:                           # demo prices per million tokens, the ones of the catalog's models: the budgets measure them
+      - {name: "qwen3:1.7b", aliases: [smart], inputPrice: 50, outputPrice: 50}
+      - {name: "qwen3:0.6b", aliases: [lite], inputPrice: 20, outputPrice: 20}
 
 router:
   request:
