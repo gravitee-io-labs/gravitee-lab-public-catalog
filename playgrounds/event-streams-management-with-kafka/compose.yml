@@ -37,7 +37,7 @@ x-gravitee:
   tested:
     - APIM_VERSION: "4.13.14"
       APIM_REGISTRY: graviteeio
-    - APIM_VERSION: "4.14.3"
+    - APIM_VERSION: "4.14.4"
       APIM_REGISTRY: graviteeio
   consoles:
     - streams-app
