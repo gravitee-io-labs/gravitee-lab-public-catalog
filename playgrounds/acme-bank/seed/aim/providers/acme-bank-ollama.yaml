@@ -1,5 +1,5 @@
 # Ollama on the host. The models are declared, not scanned: the platform does not call a private address to list them,
-# and a price on each one is what makes the budgets of the AI workspace move
+# with the demo prices the AI workspace gives the same models
 name: ACME Bank Ollama
 slug: acme-bank-ollama
 visibility: EVERYONE
