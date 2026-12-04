@@ -37,8 +37,8 @@ DEMO_LIMITS = (
     Limit("team-fraud", 2.00, DAY, "USD"),         # budget Fraud analytics
 )
 
-# USD per million tokens, input and output, as the seed prices the models (seed/aim/models/qwen3-1-7b.yaml for smart,
-# seed/aim/models/qwen3-0-6b.yaml for lite): inflated so that a few dollars of budget move
+# USD per million tokens, input and output, as the AI workspace prices the models behind smart and lite (their prices in
+# seed/aim/workspaces/acme-bank-teams.yaml): inflated so that a few dollars of budget move
 PRICES = {"smart": (50, 50), "lite": (20, 20)}
 LITE_NAMES = ("lite", "0.6b")
 
