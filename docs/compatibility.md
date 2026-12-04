@@ -13,6 +13,7 @@ no lab, with the license, as `make e2e` does. A set that fails opens an issue la
 | AM_VERSION 4.14.0, APIM_VERSION 4.14.1 | Fails ([run](https://github.com/gravitee-io-labs/gravitee-lab-public-catalog/actions/runs/46626388965)) | 2026-12-01 |
 | AM_VERSION 4.14.0, APIM_VERSION 4.14.0 | Fails ([run](https://github.com/gravitee-io-labs/gravitee-lab-public-catalog/actions/runs/46520518357)) | 2026-11-30 |
 | AM_VERSION 4.14.0-alpha.2, APIM_VERSION 4.14.0-alpha.1 | Fails ([run](https://github.com/gravitee-io-labs/gravitee-lab-public-catalog/actions/runs/45903895788)) | 2026-11-26 |
+| AM_VERSION 4.13.10, APIM_VERSION 4.13.14 | Works | 2026-12-04 |
 | AM_VERSION 4.13.9, APIM_VERSION 4.13.13 | Works | 2026-12-03 |
 | AM_VERSION 4.13.9, APIM_VERSION 4.13.12 | Works | 2026-11-30 |
 | AM_VERSION 4.13.9, APIM_VERSION 4.13.11 | Works | 2026-11-30 |
@@ -40,6 +41,7 @@ no lab, with the license, as `make e2e` does. A set that fails opens an issue la
 | AM_VERSION 4.14.0, APIM_VERSION 4.14.1 | Works | 2026-12-01 |
 | AM_VERSION 4.14.0, APIM_VERSION 4.14.0 | Works | 2026-11-30 |
 | AM_VERSION 4.14.0-alpha.2, APIM_VERSION 4.14.0-alpha.1 | Fails ([run](https://github.com/gravitee-io-labs/gravitee-lab-public-catalog/actions/runs/45903895788)) | 2026-11-26 |
+| AM_VERSION 4.13.10, APIM_VERSION 4.13.14 | Works | 2026-12-04 |
 | AM_VERSION 4.13.9, APIM_VERSION 4.13.13 | Works | 2026-12-03 |
 | AM_VERSION 4.13.9, APIM_VERSION 4.13.12 | Works | 2026-11-30 |
 | AM_VERSION 4.13.9, APIM_VERSION 4.13.11 | Works | 2026-11-30 |
@@ -56,6 +58,7 @@ no lab, with the license, as `make e2e` does. A set that fails opens an issue la
 | AM_VERSION 4.13.5, APIM_VERSION 4.13.4 | Fails ([run](https://github.com/gravitee-io-labs/gravitee-lab-public-catalog/actions/runs/43953545241)) | 2026-11-16 |
 | AM_VERSION 4.13.4, APIM_VERSION 4.13.4 | Fails ([run](https://github.com/gravitee-io-labs/gravitee-lab-public-catalog/actions/runs/43848502468)) | 2026-11-16 |
 | AM_VERSION 4.13.3, APIM_VERSION 4.13.4 | Works | 2026-11-13 |
+| AM_VERSION 4.12.18, APIM_VERSION 4.12.36 | Works | 2026-12-04 |
 | AM_VERSION 4.12.18, APIM_VERSION 4.12.35 | Works | 2026-12-04 |
 | AM_VERSION 4.12.17, APIM_VERSION 4.12.35 | Works | 2026-12-03 |
 | AM_VERSION 4.12.17, APIM_VERSION 4.12.34 | Works | 2026-11-30 |
@@ -82,6 +85,7 @@ no lab, with the license, as `make e2e` does. A set that fails opens an issue la
 | APIM_VERSION 4.14.1 | Works | 2026-12-01 |
 | APIM_VERSION 4.14.0 | Works | 2026-11-30 |
 | APIM_VERSION 4.14.0-alpha.1 | Works | 2026-11-23 |
+| APIM_VERSION 4.13.14 | Works | 2026-12-04 |
 | APIM_VERSION 4.13.13 | Works | 2026-12-03 |
 | APIM_VERSION 4.13.12 | Works | 2026-11-30 |
 | APIM_VERSION 4.13.11 | Works | 2026-11-29 |
