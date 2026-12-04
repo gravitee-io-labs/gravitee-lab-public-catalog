@@ -138,10 +138,9 @@
         },
         "AM_VERSION 4.14.1, APIM_VERSION 4.14.3": {
           "date": "2026-12-04",
-          "files": "f74b5323a78a4842",
-          "lab": "299106266f209840f4644e47e8b9d32ed2f51c3d",
-          "passed": false,
-          "run": "https://github.com/gravitee-io-labs/gravitee-lab-public-catalog/actions/runs/47390795283"
+          "files": "e57856ccfbc30e2e",
+          "lab": "325fe4724e90ab98c5e771066dfca73807658903",
+          "passed": true
         }
       }
     },
@@ -381,9 +380,8 @@
         "AM_VERSION 4.14.1, APIM_VERSION 4.14.3": {
           "date": "2026-12-04",
           "files": "4fcc801826da4a19",
-          "lab": "299106266f209840f4644e47e8b9d32ed2f51c3d",
-          "passed": false,
-          "run": "https://github.com/gravitee-io-labs/gravitee-lab-public-catalog/actions/runs/47390795283"
+          "lab": "325fe4724e90ab98c5e771066dfca73807658903",
+          "passed": true
         }
       }
     },
