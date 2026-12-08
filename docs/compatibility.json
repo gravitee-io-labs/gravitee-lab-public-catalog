@@ -21,6 +21,12 @@
           "lab": "325fe4724e90ab98c5e771066dfca73807658903",
           "passed": true
         },
+        "AM_VERSION 4.13.11, APIM_VERSION 4.13.16": {
+          "date": "2026-12-08",
+          "files": "04ff97147c3923cd",
+          "lab": "325fe4724e90ab98c5e771066dfca73807658903",
+          "passed": true
+        },
         "AM_VERSION 4.13.3, APIM_VERSION 4.13.4": {
           "date": "2026-11-13",
           "files": "40d821b083243ed4",
@@ -171,6 +177,12 @@
           "files": "04ff97147c3923cd",
           "lab": "325fe4724e90ab98c5e771066dfca73807658903",
           "passed": true
+        },
+        "AM_VERSION 4.14.2, APIM_VERSION 4.14.5": {
+          "date": "2026-12-08",
+          "files": "04ff97147c3923cd",
+          "lab": "325fe4724e90ab98c5e771066dfca73807658903",
+          "passed": true
         }
       }
     },
@@ -304,6 +316,12 @@
         },
         "AM_VERSION 4.13.10, APIM_VERSION 4.13.16": {
           "date": "2026-12-07",
+          "files": "4fcc801826da4a19",
+          "lab": "325fe4724e90ab98c5e771066dfca73807658903",
+          "passed": true
+        },
+        "AM_VERSION 4.13.11, APIM_VERSION 4.13.16": {
+          "date": "2026-12-08",
           "files": "4fcc801826da4a19",
           "lab": "325fe4724e90ab98c5e771066dfca73807658903",
           "passed": true
@@ -451,6 +469,12 @@
         },
         "AM_VERSION 4.14.1, APIM_VERSION 4.14.5": {
           "date": "2026-12-07",
+          "files": "4fcc801826da4a19",
+          "lab": "325fe4724e90ab98c5e771066dfca73807658903",
+          "passed": true
+        },
+        "AM_VERSION 4.14.2, APIM_VERSION 4.14.5": {
+          "date": "2026-12-08",
           "files": "4fcc801826da4a19",
           "lab": "325fe4724e90ab98c5e771066dfca73807658903",
           "passed": true
