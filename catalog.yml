@@ -4,7 +4,7 @@ x-gravitee-catalog:
   id: gravitee
   name: Gravitee public
   description: Playgrounds, setups and add-ons of the Lab
-  version: 1.5.32
+  version: 1.5.33
   lab: 9
   license: AGPL-3.0-only
   images: ghcr.io/gravitee-io-labs/gravitee-lab-public-catalog
