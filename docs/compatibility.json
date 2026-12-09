@@ -33,6 +33,12 @@
           "lab": "325fe4724e90ab98c5e771066dfca73807658903",
           "passed": true
         },
+        "AM_VERSION 4.13.12, APIM_VERSION 4.13.18": {
+          "date": "2026-12-09",
+          "files": "04ff97147c3923cd",
+          "lab": "325fe4724e90ab98c5e771066dfca73807658903",
+          "passed": true
+        },
         "AM_VERSION 4.13.3, APIM_VERSION 4.13.4": {
           "date": "2026-11-13",
           "files": "40d821b083243ed4",
@@ -201,6 +207,12 @@
           "files": "04ff97147c3923cd",
           "lab": "325fe4724e90ab98c5e771066dfca73807658903",
           "passed": true
+        },
+        "AM_VERSION 4.14.3, APIM_VERSION 4.14.7": {
+          "date": "2026-12-09",
+          "files": "04ff97147c3923cd",
+          "lab": "325fe4724e90ab98c5e771066dfca73807658903",
+          "passed": true
         }
       }
     },
@@ -338,6 +350,12 @@
           "lab": "325fe4724e90ab98c5e771066dfca73807658903",
           "passed": true
         },
+        "AM_VERSION 4.12.20, APIM_VERSION 4.12.39": {
+          "date": "2026-12-09",
+          "files": "4fcc801826da4a19",
+          "lab": "325fe4724e90ab98c5e771066dfca73807658903",
+          "passed": true
+        },
         "AM_VERSION 4.13.10, APIM_VERSION 4.13.14": {
           "date": "2026-12-04",
           "files": "4fcc801826da4a19",
@@ -364,6 +382,12 @@
         },
         "AM_VERSION 4.13.11, APIM_VERSION 4.13.17": {
           "date": "2026-12-08",
+          "files": "4fcc801826da4a19",
+          "lab": "325fe4724e90ab98c5e771066dfca73807658903",
+          "passed": true
+        },
+        "AM_VERSION 4.13.12, APIM_VERSION 4.13.18": {
+          "date": "2026-12-09",
           "files": "4fcc801826da4a19",
           "lab": "325fe4724e90ab98c5e771066dfca73807658903",
           "passed": true
@@ -532,6 +556,12 @@
           "files": "4fcc801826da4a19",
           "lab": "325fe4724e90ab98c5e771066dfca73807658903",
           "passed": true
+        },
+        "AM_VERSION 4.14.3, APIM_VERSION 4.14.7": {
+          "date": "2026-12-09",
+          "files": "4fcc801826da4a19",
+          "lab": "325fe4724e90ab98c5e771066dfca73807658903",
+          "passed": true
         }
       }
     },
@@ -582,6 +612,12 @@
         },
         "APIM_VERSION 4.13.17": {
           "date": "2026-12-08",
+          "files": "0bddb867dace750d",
+          "lab": "325fe4724e90ab98c5e771066dfca73807658903",
+          "passed": true
+        },
+        "APIM_VERSION 4.13.18": {
+          "date": "2026-12-09",
           "files": "0bddb867dace750d",
           "lab": "325fe4724e90ab98c5e771066dfca73807658903",
           "passed": true
