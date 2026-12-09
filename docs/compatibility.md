@@ -76,6 +76,7 @@ no lab, with the license, as `make e2e` does. A set that fails opens an issue la
 | AM_VERSION 4.13.5, APIM_VERSION 4.13.4 | Fails ([run](https://github.com/gravitee-io-labs/gravitee-lab-public-catalog/actions/runs/43953545241)) | 2026-11-16 |
 | AM_VERSION 4.13.4, APIM_VERSION 4.13.4 | Fails ([run](https://github.com/gravitee-io-labs/gravitee-lab-public-catalog/actions/runs/43848502468)) | 2026-11-16 |
 | AM_VERSION 4.13.3, APIM_VERSION 4.13.4 | Works | 2026-11-13 |
+| AM_VERSION 4.12.19, APIM_VERSION 4.12.39 | Works | 2026-12-09 |
 | AM_VERSION 4.12.19, APIM_VERSION 4.12.38 | Works | 2026-12-08 |
 | AM_VERSION 4.12.19, APIM_VERSION 4.12.37 | Works | 2026-12-08 |
 | AM_VERSION 4.12.18, APIM_VERSION 4.12.37 | Works | 2026-12-07 |
