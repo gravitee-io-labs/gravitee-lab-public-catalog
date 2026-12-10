@@ -356,6 +356,12 @@
           "lab": "325fe4724e90ab98c5e771066dfca73807658903",
           "passed": true
         },
+        "AM_VERSION 4.12.20, APIM_VERSION 4.12.40": {
+          "date": "2026-12-10",
+          "files": "4fcc801826da4a19",
+          "lab": "325fe4724e90ab98c5e771066dfca73807658903",
+          "passed": true
+        },
         "AM_VERSION 4.13.10, APIM_VERSION 4.13.14": {
           "date": "2026-12-04",
           "files": "4fcc801826da4a19",
