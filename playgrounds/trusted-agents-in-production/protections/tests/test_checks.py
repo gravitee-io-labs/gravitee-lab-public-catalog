@@ -97,6 +97,15 @@ class Checks(unittest.TestCase):
             self.protections.switch("user-rights", "on")
         self.assertEqual(self.v2.puts, [])
 
+    def test_a_failover_is_switched_with_its_api(self):
+        failover = server.controls.Control("failover", {"api": "Marketing tools", "failover": True})
+        self.v2.api["failover"] = {"enabled": True, "maxRetries": 1}
+        with mock.patch.object(server.controls, "declared", lambda: [failover]), \
+                mock.patch.dict(server.RECORDS, {"api": server.RECORDS["studio"]}):
+            self.protections.switch("failover", "off")
+            self.assertEqual(self.v2.api["failover"], {"enabled": False, "maxRetries": 1})
+            self.assertEqual(self.protections.states(), "Protections: user-rights on, failover off")
+
     def test_a_studio_the_seed_has_not_made_is_named(self):
         with mock.patch.object(server, "created", lambda: []):
             with self.assertRaisesRegex(SeedError, "the seed has not made the studio 'Marketing tools'"):

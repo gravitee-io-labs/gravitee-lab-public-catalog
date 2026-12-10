@@ -648,9 +648,11 @@ class Agent:
             headers={"Authorization": f"Bearer {token}"}, timeout=httpx2.Timeout(30, read=120),
             event_hooks={"response": [recorder.hook]}))
         self.active = kind
+        # An MCP Studio answers 400 to the probe of the 2026-07-28 protocol, which the dashboard would count as a refusal
+        mode = "auto" if kind == "helpdesk" else "legacy"
         try:
             client = await stack.enter_async_context(
-                Client(streamable_http_client(url, http_client=http), read_timeout_seconds=120, cache=None))
+                Client(streamable_http_client(url, http_client=http), read_timeout_seconds=120, mode=mode, cache=None))
         except Exception as exc:  # noqa: BLE001 - a server that cannot be reached is a failure of this run
             failure = self.broken(kind, exc)
             if recorder.status:

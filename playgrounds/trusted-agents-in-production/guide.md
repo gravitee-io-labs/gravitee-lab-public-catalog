@@ -157,8 +157,8 @@ The store and its data are fictional. The LLMs, the agents, their calls and Grav
    Prompt Guard 2, a small model from Meta, optimized by Gravitee. It scores each prompt from 0 to 1: how likely it is
    to be an attack.
 
-   In the [Policy Studio](http://localhost:8086/environments/default/aim/llm-proxy/00000000-0000-4000-8000-a9e000000001/policy-studio), under **Common Flows**, the flow **Protections** holds the step
-   **Guardrails**, an **AI - Prompt Guard Rails** policy: it blocks a prompt scored above 0.7. It does not run for the
+   In the [Policy Studio](http://localhost:8086/environments/default/aim/llm-proxy/00000000-0000-4000-8000-a9e000000001/policy-studio), under **Common Flows**, the flow **Protections** holds the
+   **AI - Prompt Guard Rails** policy: it blocks a prompt scored above 0.7. It does not run for the
    coding agents, whose own instructions to their LLM would read as an attack to this small model.
 
 ### Personal data
@@ -175,7 +175,7 @@ The store and its data are fictional. The LLMs, the agents, their calls and Grav
 
    Gravitee's log keeps only this masked version. The card number never left the company.
 6. **The model that finds personal data.** In the same [Resources](http://localhost:8086/environments/default/aim/llm-proxy/00000000-0000-4000-8000-a9e000000001/resources), **pii-model** is a small model trained by Gravitee to find
-   personal data. The step **PII masking**, in the flow **Protections**, masks card and bank numbers, emails, phone
+   personal data. The **PII Filtering** policy, in the flow **Protections**, masks card and bank numbers, emails, phone
    numbers, addresses, ID numbers, passwords and API keys. Names stay, so a draft can still greet the customer.
 
 ## 4. What may it do?
@@ -194,8 +194,9 @@ The store and its data are fictional. The LLMs, the agents, their calls and Grav
    **Tools by caller**: click the **MCP ACL** policy. The store assistant gets 4 tools, and the AI assistant, the
    employees' assistant in LibreChat, gets 8. Exporting every conversation, and deleting one, are for neither.
 2. **Tools made from an API.** Open the [MCP Proxies](http://localhost:8086/environments/default/aim/mcp-proxy), click **Customer service tools**, then **Tools**.
-   The store's REST API became tools from its OpenAPI description, with no code written. Only its reads are tools: no
-   assistant calls the API's refund directly. **refund_order** is a workflow: it reads the order, then refunds it.
+   Click **Store API**: the store's REST API became tools from its OpenAPI description, with no code written. Only its
+   reads are tools: no assistant calls the API's refund directly. Click the last group, **aim-workflow**:
+   **refund_order** is a workflow, which reads the order, then refunds it.
 
 ### A business rule on every call
 
@@ -247,8 +248,8 @@ The store and its data are fictional. The LLMs, the agents, their calls and Grav
    model and each tool, with its calls, errors, tokens and cost. **reply_to_customer** counts every reply, the
    duplicates included.
 
-   For one call in detail, open [the calls to the LLM and to the help desk](http://localhost:8086/environments/default/aim/observe/logs?q=eyJjIjpbeyJmaWVsZCI6IkFQSSIsImxhYmVsIjoiQVBJIiwib3BlcmF0b3IiOiJpbiIsInZhbHVlIjpbIjAwMDAwMDAwLTAwMDAtNDAwMC04MDAwLWE5ZTAwMDAwMDAwMSIsIjI4NTRiZjE1LTE5NGUtMzAzMC1hNjY1LWQ0N2NjYWZjZDJmYiJdfV0sInQiOnsidHlwZSI6InJlbGF0aXZlIiwicGVyaW9kIjoiMTVtIn19&v=1), click a row of the
-   **Store assistant**, then **Trace**: each step of the gateway, with its time.
+   For one call in detail, open [the traces of the calls to the LLM](http://localhost:8086/environments/default/aim/observe/tracing/00000000-0000-4000-8000-a9e000000001), and click the
+   newest row: each step of the gateway, with its time.
 3. **Stop it.** Open [Agents](http://localhost:8086/environments/default/aim/catalog/agents), click **Store assistant**, then **Stop agent**. The dialog says what the
    stop does: it pauses its access to 2 tools and 1 model. Click **Stop agent**.
 
@@ -400,7 +401,8 @@ The store and its data are fictional. The LLMs, the agents, their calls and Grav
   ```
 
 - **The logs or the decisions show no new row.**\
-  The gateway reports a call, and Authorization Management a decision, a little after it happens. Reload the page.
+  The gateway reports a call, and Authorization Management a decision, a little after it happens, and the page shows
+  the calls up to the last full minute. Wait for the next minute, then reload the page.
 - **A link to Gamma opens without its filters.**\
   Gamma asked you to sign in first, and the sign-in keeps only the page. Click the link again.
 - **The store assistant answers slowly, or not at all.**\

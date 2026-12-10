@@ -129,6 +129,7 @@
                   ],
                   "inputPrice": 0,
                   "outputPrice": 0,
+                  "cacheReadPrice": 0,
                   "parametersOverride": "{\"reasoning_effort\": \"none\"}"
                 }
               ],
@@ -140,8 +141,7 @@
                 "modelPattern": ""
               },
               "authentication": {
-                "type": "BEARER",
-                "bearer": "${ONPREM_TOKEN}"
+                "type": "NONE"
               }
             }
           }

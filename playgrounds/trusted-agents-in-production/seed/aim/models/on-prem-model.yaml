@@ -7,5 +7,5 @@ definition:
   provider: on-prem
   family: on-prem
   capabilities: ["text", "function-calling"]
-  pricing: {"inputPer1M": 0, "outputPer1M": 0, "currency": "USD"}   # USD per million tokens
+  pricing: {"inputPer1M": 0, "outputPer1M": 0, "cacheReadPer1M": 0, "currency": "USD"}   # USD per million tokens
   description: "The model the company runs on its own servers: no data leaves, no price per token"

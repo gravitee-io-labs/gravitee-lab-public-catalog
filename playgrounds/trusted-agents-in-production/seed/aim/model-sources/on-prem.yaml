@@ -1,7 +1,7 @@
 # Where the AI catalog's On-prem models are served, as the console's AI Models > Add models makes it.
 # Written by llm_proxy.py with the models and the LLM proxy's providers
 name: On-prem
-kind: ollama
+kind: custom          # Ollama is no template of the AI catalog: a custom OpenAI-compatible provider
 baseUrl: "${ONPREM_URL}"
 format: OPEN_AI_COMPATIBLE
-auth: {"type": "BEARER"}
+auth: {"type": "NONE"}   # Ollama checks no token

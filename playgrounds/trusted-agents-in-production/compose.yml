@@ -61,6 +61,10 @@ x-gravitee:
       AM_VERSION: "4.14.0"
       AM_REGISTRY: graviteeio
       APIM_REGISTRY: graviteeio
+    - APIM_VERSION: "4.14.5"
+      AM_VERSION: "4.14.1"
+      AM_REGISTRY: graviteeio
+      APIM_REGISTRY: graviteeio
   consoles: [gamma-ui, librechat, tap-helpdesk, tap-store-assistant]
   terminal: tap-console
   accounts:
@@ -387,6 +391,10 @@ services:
       LIBRECHAT_LLM_URL: http://apim-gateway:8082/llm             # The Company LLM proxy
       LIBRECHAT_LLM_KEY: ${LIBRECHAT_LLM_KEY:-not-used}   # Not used: the Employees plan reads the person's token, which LibreChat sends in its place
       GATEWAY_MCP_URL: http://apim-gateway:8082/mcp   # The gateway's MCP servers: customer-service and marketing (Studios that check every tool call), helpdesk (MCP proxy)
+
+  am-gateway:
+    environment:
+      gravitee_security_oidc_http_client_allowPrivateIpAddress: "true"   # Lets Access Management read the store assistant's public keys at its address of this machine's network, which AM 4.14.1 and later refuse by default
 
   apim-gateway:
     volumes:
