@@ -70,7 +70,7 @@ widgets:
     centerLabel: Refused
     limit: 8
     sorts: [{measure: COUNT, order: DESC}]
-    filters: [{field: API_TYPE, label: API type, operator: in, value: [LLM, MCP]}, {field: HTTP_STATUS, label: Status, operator: gte, value: ["400"]}]
+    filters: [{field: API_TYPE, label: API type, operator: in, value: [LLM, MCP]}, {field: HTTP_STATUS, label: Status, operator: gte, value: ["400"]}, {field: HTTP_METHOD, label: HTTP Method, operator: eq, value: [POST]}]
     layout: {x: 0, y: 11, cols: 12, rows: 5, version: 2}
   - id: approvals
     title: Tool calls held for a person

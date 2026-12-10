@@ -13,7 +13,6 @@ providers:
     governance: {"aliasOnly": false, "prefixPolicy": {"policy": "NO_PREFIX"}, "modelPattern": ""}
     secondary: false
   - source: On-prem
-    credentials: {"bearer": "${ONPREM_TOKEN}"}
     models:
       - {"model": "on-prem-model", "aliases": ["on-prem", "standard"], "parametersOverride": "{\"reasoning_effort\": \"none\"}"}
     governance: {"aliasOnly": true, "prefixPolicy": {"policy": "NO_PREFIX"}, "modelPattern": ""}

@@ -4,9 +4,8 @@ move of aliases.yaml, in Gravitee, and deploys it, for the guide's terminal and 
 The seed brings every control to one mode on each run (SEED_PROTECTIONS). A lesson switches one: in the console, or with
 `protection NAME on|off` in the terminal, which calls this service. It runs on the seed's image and with the seed's code
 (lab_seeder): the controls are read from seed/controls.yaml, the checks of the studios from studios.yaml and the alias
-moves from aliases.yaml on every call, their steps and failover switched by the functions the seed uses (controls.align,
-controls.align_failover), and the target is the object the seed made, by the record of .state (created.json), never
-another object of the same name. What it does to each target:
+moves from aliases.yaml on every call, and the target is the object the seed made, by the record of .state (created.json),
+never another object of the same name. What it does to each target:
 
     api, mcp-proxy,   the API entity read through the management API v2, the steps or the failover the control names set
     studio            enabled or disabled, the entity written back, then a deployment. Nothing else of the API changes.
@@ -223,7 +222,7 @@ class Protections:
                 elif kind == "approval-rule":
                     what, done = self.switch_rule(target, enabled)
                 elif kind == "subscription":
-                    what, done = self.switch_subscription(target, group, enabled)
+                    what, done = self.switch_subscription(target, enabled)
                 elif kind == Move.kind:
                     what, done = self.switch_move(target, group, enabled)
                 elif kind == Stop.kind:
@@ -241,8 +240,7 @@ class Protections:
 
     def switch_api(self, kind, name, group, enabled):
         api_id, entity = self.api(kind, name)
-        changed = controls.align(entity.get("flows"), group, enabled)
-        changed = controls.align_failover(entity, group, enabled) or changed
+        changed = align(entity, group, enabled)
         if changed:
             self.g.v2.put(f"/apis/{api_id}", json=entity, what=f"API {name}")
         waiting = entity.get("deploymentState") != "DEPLOYED"
@@ -271,12 +269,14 @@ class Protections:
         controls.touched()
         return f"the approval rule '{name}' {'enabled' if enabled else 'disabled'}", True
 
-    def switch_subscription(self, name, group, enabled):
+    def switch_subscription(self, name, enabled):
         path, subscription = self.subscription(name)
-        route = controls.align_subscription(subscription.get("status"), group, enabled)
-        if not route:
+        status = subscription.get("status")
+        if status not in ("ACCEPTED", "PAUSED"):
+            raise SeedError(f"the subscription {name} is {str(status).lower()}: only an accepted one is paused")
+        if (status == "PAUSED") == enabled:
             return f"the subscription {name} was already {'paused' if enabled else 'active'}, nothing changed", False
-        self.g.v2.post(f"{path}/{route}", what=f"Subscription {name}")
+        self.g.v2.post(f"{path}/{'_pause' if enabled else '_resume'}", what=f"Subscription {name}")
         controls.touched()
         return f"the subscription {name} {'paused' if enabled else 'resumed'}", True
 
@@ -382,14 +382,38 @@ class Protections:
     @staticmethod
     def state(entity, control):
         """Whether the steps (or the failover) of a control are on: what aligning a copy would change says it."""
-        def would_change(enabled):
-            copied = copy.deepcopy(entity)
-            if control.failover:
-                return controls.align_failover(copied, [control], enabled)
-            return controls.align(copied.get("flows"), [control], enabled)
-        if not would_change(True):
+        if not align(copy.deepcopy(entity), [control], True):
             return "on"
-        return "off" if not would_change(False) else "partly on"
+        return "off" if not align(copy.deepcopy(entity), [control], False) else "partly on"
+
+
+def switches(entity, control):
+    """The parts of an API entity a control switches, each with its `enabled`: its failover, or the steps it names."""
+    if control.failover:
+        if not isinstance(entity.get("failover"), dict):
+            raise SeedError(f"{control.id}: {control.target} has no failover")
+        entity["failover"].setdefault("enabled", False)
+        return [entity["failover"]]
+    flow = next((flow for flow in entity.get("flows") or [] if flow.get("name") == control.flow), None)
+    if flow is None:
+        raise SeedError(f"{control.id}: no flow named '{control.flow}' in {control.kind} '{control.target}'")
+    found = []
+    for phase, names in control.steps.items():
+        for name in names:
+            steps = [step for step in flow.get(phase) or [] if step.get("name") == name]
+            if not steps:
+                raise SeedError(f"{control.id}: no {phase} step named '{name}' in {control.describe()}")
+            found += steps
+    return found
+
+
+def align(entity, group, enabled):
+    """Switches what the controls name in an API entity on or off, in place. Returns whether any was not so already."""
+    parts = [part for control in group for part in switches(entity, control)]
+    changed = any(part.get("enabled", True) != enabled for part in parts)
+    for part in parts:
+        part["enabled"] = enabled
+    return changed
 
 
 def move_alias(providers, move, ids, enabled):
