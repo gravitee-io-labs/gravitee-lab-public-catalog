@@ -35,7 +35,7 @@ x-gravitee:
       - apim-native-kafka-explorer
       - gamma-esm-module
   tested:
-    - APIM_VERSION: "4.13.18"
+    - APIM_VERSION: "4.13.19"
       APIM_REGISTRY: graviteeio
     - APIM_VERSION: "4.14.7"
       APIM_REGISTRY: graviteeio
