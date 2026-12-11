@@ -2,6 +2,6 @@ mcp==2.3.0
 starlette==1.10.0
 pydantic==2.14.4
 httpx2==2.16.2
-uvicorn==0.54.0
+uvicorn==0.55.0
 # certifi: the CA bundle the others use, at the first release past GHSA-6q48-6c7w-9gw2 (emSign roots whose intermediate keys were compromised)
 certifi==2026.11.20
