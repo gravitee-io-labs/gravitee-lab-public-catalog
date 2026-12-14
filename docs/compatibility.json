@@ -51,6 +51,13 @@
           "lab": "325fe4724e90ab98c5e771066dfca73807658903",
           "passed": true
         },
+        "AM_VERSION 4.13.14, APIM_VERSION 4.13.21": {
+          "date": "2026-12-14",
+          "files": "04ff97147c3923cd",
+          "lab": "325fe4724e90ab98c5e771066dfca73807658903",
+          "passed": false,
+          "run": "https://github.com/gravitee-io-labs/gravitee-lab-public-catalog/actions/runs/49389221582"
+        },
         "AM_VERSION 4.13.3, APIM_VERSION 4.13.4": {
           "date": "2026-11-13",
           "files": "40d821b083243ed4",
@@ -237,6 +244,13 @@
           "files": "04ff97147c3923cd",
           "lab": "325fe4724e90ab98c5e771066dfca73807658903",
           "passed": true
+        },
+        "AM_VERSION 4.14.5, APIM_VERSION 4.14.10": {
+          "date": "2026-12-14",
+          "files": "04ff97147c3923cd",
+          "lab": "325fe4724e90ab98c5e771066dfca73807658903",
+          "passed": false,
+          "run": "https://github.com/gravitee-io-labs/gravitee-lab-public-catalog/actions/runs/49389221582"
         }
       }
     },
@@ -453,6 +467,12 @@
           "lab": "325fe4724e90ab98c5e771066dfca73807658903",
           "passed": true
         },
+        "AM_VERSION 4.13.14, APIM_VERSION 4.13.21": {
+          "date": "2026-12-14",
+          "files": "4fcc801826da4a19",
+          "lab": "325fe4724e90ab98c5e771066dfca73807658903",
+          "passed": true
+        },
         "AM_VERSION 4.13.3, APIM_VERSION 4.13.4": {
           "date": "2026-11-13",
           "files": "4fcc801826da4a19",
@@ -635,6 +655,12 @@
           "files": "4fcc801826da4a19",
           "lab": "325fe4724e90ab98c5e771066dfca73807658903",
           "passed": true
+        },
+        "AM_VERSION 4.14.5, APIM_VERSION 4.14.10": {
+          "date": "2026-12-14",
+          "files": "4fcc801826da4a19",
+          "lab": "325fe4724e90ab98c5e771066dfca73807658903",
+          "passed": true
         }
       }
     },
@@ -707,6 +733,12 @@
           "lab": "325fe4724e90ab98c5e771066dfca73807658903",
           "passed": true
         },
+        "APIM_VERSION 4.13.21": {
+          "date": "2026-12-14",
+          "files": "0bddb867dace750d",
+          "lab": "325fe4724e90ab98c5e771066dfca73807658903",
+          "passed": true
+        },
         "APIM_VERSION 4.13.4": {
           "date": "2026-11-13",
           "files": "04cf10fdada51387",
@@ -759,6 +791,12 @@
           "date": "2026-12-01",
           "files": "04cf10fdada51387",
           "lab": "07565c5b0e22906137d7a88e376ecc434d8705d9",
+          "passed": true
+        },
+        "APIM_VERSION 4.14.10": {
+          "date": "2026-12-14",
+          "files": "0bddb867dace750d",
+          "lab": "325fe4724e90ab98c5e771066dfca73807658903",
           "passed": true
         },
         "APIM_VERSION 4.14.2": {
