@@ -880,6 +880,13 @@
           "files": "0bddb867dace750d",
           "lab": "a2069863742815d9e944a1ae793fb6a85a360522",
           "passed": true
+        },
+        "APIM_VERSION 4.15.0-alpha.6": {
+          "date": "2026-12-15",
+          "files": "0bddb867dace750d",
+          "lab": "a2069863742815d9e944a1ae793fb6a85a360522",
+          "passed": false,
+          "run": "https://github.com/gravitee-io-labs/gravitee-lab-public-catalog/actions/runs/49522454597"
         }
       }
     }
