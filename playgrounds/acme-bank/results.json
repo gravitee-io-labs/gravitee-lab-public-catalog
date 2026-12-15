@@ -3,9 +3,9 @@
     {
       "date": "2026-12-15",
       "files": "261e25c912d943d2",
-      "lab": "51ecbbb1654c36bed788c62d173c4fb47f4b4c25",
+      "lab": "c0a24688472924aef0e1a88b3047ee88e3f8286b",
       "result": "fails",
-      "run": "https://github.com/gravitee-io-labs/gravitee-lab-public-catalog/actions/runs/49528150437",
+      "run": "https://github.com/gravitee-io-labs/gravitee-lab-public-catalog/actions/runs/49580850720",
       "versions": {
         "AM_REGISTRY": "graviteeio",
         "AM_VERSION": "4.14.5",
@@ -14,10 +14,11 @@
       }
     },
     {
-      "date": "2026-12-11",
-      "files": "04ff97147c3923cd",
-      "lab": "325fe4724e90ab98c5e771066dfca73807658903",
+      "date": "2026-12-15",
+      "files": "261e25c912d943d2",
+      "lab": "c0a24688472924aef0e1a88b3047ee88e3f8286b",
       "result": "works",
+      "run": "https://github.com/gravitee-io-labs/gravitee-lab-public-catalog/actions/runs/49580850720",
       "versions": {
         "AM_REGISTRY": "graviteeio",
         "AM_VERSION": "4.14.3",
@@ -124,9 +125,9 @@
     {
       "date": "2026-12-15",
       "files": "261e25c912d943d2",
-      "lab": "51ecbbb1654c36bed788c62d173c4fb47f4b4c25",
+      "lab": "c0a24688472924aef0e1a88b3047ee88e3f8286b",
       "result": "fails",
-      "run": "https://github.com/gravitee-io-labs/gravitee-lab-public-catalog/actions/runs/49528150437",
+      "run": "https://github.com/gravitee-io-labs/gravitee-lab-public-catalog/actions/runs/49580850720",
       "versions": {
         "AM_REGISTRY": "graviteeio",
         "AM_VERSION": "4.13.14",
@@ -135,10 +136,11 @@
       }
     },
     {
-      "date": "2026-12-11",
-      "files": "04ff97147c3923cd",
-      "lab": "325fe4724e90ab98c5e771066dfca73807658903",
+      "date": "2026-12-15",
+      "files": "261e25c912d943d2",
+      "lab": "c0a24688472924aef0e1a88b3047ee88e3f8286b",
       "result": "works",
+      "run": "https://github.com/gravitee-io-labs/gravitee-lab-public-catalog/actions/runs/49580850720",
       "versions": {
         "AM_REGISTRY": "graviteeio",
         "AM_VERSION": "4.13.12",

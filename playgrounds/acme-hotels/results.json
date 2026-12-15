@@ -1,10 +1,11 @@
 {
   "results": [
     {
-      "date": "2026-12-14",
+      "date": "2026-12-15",
       "files": "4fcc801826da4a19",
-      "lab": "325fe4724e90ab98c5e771066dfca73807658903",
+      "lab": "c0a24688472924aef0e1a88b3047ee88e3f8286b",
       "result": "works",
+      "run": "https://github.com/gravitee-io-labs/gravitee-lab-public-catalog/actions/runs/49580850720",
       "versions": {
         "AM_REGISTRY": "graviteeio",
         "AM_VERSION": "4.14.5",
@@ -169,10 +170,11 @@
       }
     },
     {
-      "date": "2026-12-14",
+      "date": "2026-12-15",
       "files": "4fcc801826da4a19",
-      "lab": "325fe4724e90ab98c5e771066dfca73807658903",
+      "lab": "c0a24688472924aef0e1a88b3047ee88e3f8286b",
       "result": "works",
+      "run": "https://github.com/gravitee-io-labs/gravitee-lab-public-catalog/actions/runs/49580850720",
       "versions": {
         "AM_REGISTRY": "graviteeio",
         "AM_VERSION": "4.13.14",
@@ -483,40 +485,11 @@
       }
     },
     {
-      "date": "2026-11-03",
-      "result": "works",
-      "versions": {
-        "AM_REGISTRY": "graviteeio",
-        "AM_VERSION": "4.12.11",
-        "APIM_REGISTRY": "graviteeio",
-        "APIM_VERSION": "4.12.26"
-      }
-    },
-    {
-      "date": "2026-10-30",
-      "result": "works",
-      "versions": {
-        "AM_REGISTRY": "graviteeio",
-        "AM_VERSION": "4.12.11",
-        "APIM_REGISTRY": "graviteeio",
-        "APIM_VERSION": "4.12.25"
-      }
-    },
-    {
-      "date": "2026-10-28",
-      "result": "works",
-      "versions": {
-        "AM_REGISTRY": "graviteeio",
-        "AM_VERSION": "4.12.10",
-        "APIM_REGISTRY": "graviteeio",
-        "APIM_VERSION": "4.12.25"
-      }
-    },
-    {
-      "date": "2026-12-14",
+      "date": "2026-12-15",
       "files": "4fcc801826da4a19",
-      "lab": "325fe4724e90ab98c5e771066dfca73807658903",
+      "lab": "c0a24688472924aef0e1a88b3047ee88e3f8286b",
       "result": "works",
+      "run": "https://github.com/gravitee-io-labs/gravitee-lab-public-catalog/actions/runs/49580850720",
       "versions": {
         "AM_REGISTRY": "graviteeio",
         "AM_VERSION": "4.12.21",
@@ -762,6 +735,36 @@
         "AM_VERSION": "4.12.11",
         "APIM_REGISTRY": "graviteeio",
         "APIM_VERSION": "4.12.27"
+      }
+    },
+    {
+      "date": "2026-11-03",
+      "result": "works",
+      "versions": {
+        "AM_REGISTRY": "graviteeio",
+        "AM_VERSION": "4.12.11",
+        "APIM_REGISTRY": "graviteeio",
+        "APIM_VERSION": "4.12.26"
+      }
+    },
+    {
+      "date": "2026-10-30",
+      "result": "works",
+      "versions": {
+        "AM_REGISTRY": "graviteeio",
+        "AM_VERSION": "4.12.11",
+        "APIM_REGISTRY": "graviteeio",
+        "APIM_VERSION": "4.12.25"
+      }
+    },
+    {
+      "date": "2026-10-28",
+      "result": "works",
+      "versions": {
+        "AM_REGISTRY": "graviteeio",
+        "AM_VERSION": "4.12.10",
+        "APIM_REGISTRY": "graviteeio",
+        "APIM_VERSION": "4.12.25"
       }
     }
   ]
