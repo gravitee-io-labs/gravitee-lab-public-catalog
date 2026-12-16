@@ -133,6 +133,7 @@ no lab, with the license, as `make e2e` does. A set that fails opens an issue la
 
 | Versions | Result | Date |
 |---|---|---|
+| APIM_VERSION 4.15.0-alpha.7 | Not tried ([run](https://github.com/gravitee-io-labs/gravitee-lab-public-catalog/actions/runs/49857215936)) | 2026-12-16 |
 | APIM_VERSION 4.15.0-alpha.6 | Works ([run](https://github.com/gravitee-io-labs/gravitee-lab-public-catalog/actions/runs/49594234524)) | 2026-12-15 |
 | APIM_VERSION 4.15.0-alpha.5 | Works | 2026-12-15 |
 | APIM_VERSION 4.15.0-alpha.3 | Fails ([run](https://github.com/gravitee-io-labs/gravitee-lab-public-catalog/actions/runs/48835119473)) | 2026-12-11 |
