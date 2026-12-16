@@ -511,6 +511,19 @@
       }
     },
     {
+      "date": "2026-12-16",
+      "files": "4fcc801826da4a19",
+      "lab": "1b0257c176ffaf17694234bccbadfc3144a6b8d3",
+      "result": "works",
+      "run": "https://github.com/gravitee-io-labs/gravitee-lab-public-catalog/actions/runs/49844051745",
+      "versions": {
+        "AM_REGISTRY": "graviteeio",
+        "AM_VERSION": "4.12.21",
+        "APIM_REGISTRY": "graviteeio",
+        "APIM_VERSION": "4.12.44"
+      }
+    },
+    {
       "date": "2026-12-15",
       "files": "4fcc801826da4a19",
       "lab": "1b0257c176ffaf17694234bccbadfc3144a6b8d3",
