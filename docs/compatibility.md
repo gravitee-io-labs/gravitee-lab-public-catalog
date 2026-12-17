@@ -8,6 +8,7 @@ no lab, with the license, as `make e2e` does. A set that fails opens an issue la
 
 | Versions | Result | Date |
 |---|---|---|
+| AM_VERSION 4.14.6, APIM_VERSION 4.14.13 | Works ([run](https://github.com/gravitee-io-labs/gravitee-lab-public-catalog/actions/runs/50062401717)) | 2026-12-17 |
 | AM_VERSION 4.14.6, APIM_VERSION 4.14.12 | Works ([run](https://github.com/gravitee-io-labs/gravitee-lab-public-catalog/actions/runs/49863640781)) | 2026-12-16 |
 | AM_VERSION 4.14.5, APIM_VERSION 4.14.12 | Works ([run](https://github.com/gravitee-io-labs/gravitee-lab-public-catalog/actions/runs/49850660479)) | 2026-12-16 |
 | AM_VERSION 4.14.5, APIM_VERSION 4.14.11 | Works ([run](https://github.com/gravitee-io-labs/gravitee-lab-public-catalog/actions/runs/49631666569)) | 2026-12-15 |
@@ -59,6 +60,7 @@ no lab, with the license, as `make e2e` does. A set that fails opens an issue la
 
 | Versions | Result | Date |
 |---|---|---|
+| AM_VERSION 4.14.6, APIM_VERSION 4.14.13 | Works ([run](https://github.com/gravitee-io-labs/gravitee-lab-public-catalog/actions/runs/50062401717)) | 2026-12-17 |
 | AM_VERSION 4.14.6, APIM_VERSION 4.14.12 | Works ([run](https://github.com/gravitee-io-labs/gravitee-lab-public-catalog/actions/runs/49863640781)) | 2026-12-16 |
 | AM_VERSION 4.14.5, APIM_VERSION 4.14.12 | Works ([run](https://github.com/gravitee-io-labs/gravitee-lab-public-catalog/actions/runs/49850660479)) | 2026-12-16 |
 | AM_VERSION 4.14.5, APIM_VERSION 4.14.11 | Works ([run](https://github.com/gravitee-io-labs/gravitee-lab-public-catalog/actions/runs/49631666569)) | 2026-12-15 |
@@ -142,6 +144,7 @@ no lab, with the license, as `make e2e` does. A set that fails opens an issue la
 | APIM_VERSION 4.15.0-alpha.6 | Works ([run](https://github.com/gravitee-io-labs/gravitee-lab-public-catalog/actions/runs/49594234524)) | 2026-12-15 |
 | APIM_VERSION 4.15.0-alpha.5 | Works | 2026-12-15 |
 | APIM_VERSION 4.15.0-alpha.3 | Fails ([run](https://github.com/gravitee-io-labs/gravitee-lab-public-catalog/actions/runs/48835119473)) | 2026-12-11 |
+| APIM_VERSION 4.14.13 | Works ([run](https://github.com/gravitee-io-labs/gravitee-lab-public-catalog/actions/runs/50062401717)) | 2026-12-17 |
 | APIM_VERSION 4.14.12 | Works ([run](https://github.com/gravitee-io-labs/gravitee-lab-public-catalog/actions/runs/49850660479)) | 2026-12-16 |
 | APIM_VERSION 4.14.11 | Works ([run](https://github.com/gravitee-io-labs/gravitee-lab-public-catalog/actions/runs/49631666569)) | 2026-12-15 |
 | APIM_VERSION 4.14.10 | Works ([run](https://github.com/gravitee-io-labs/gravitee-lab-public-catalog/actions/runs/49594234524)) | 2026-12-15 |
@@ -186,6 +189,7 @@ no lab, with the license, as `make e2e` does. A set that fails opens an issue la
 
 | Versions | Result | Date |
 |---|---|---|
+| AM_VERSION 4.14.6, APIM_VERSION 4.14.13 | Not tried ([run](https://github.com/gravitee-io-labs/gravitee-lab-public-catalog/actions/runs/50062401717)) | 2026-12-17 |
 | AM_VERSION 4.14.6, APIM_VERSION 4.14.12 | Not tried ([run](https://github.com/gravitee-io-labs/gravitee-lab-public-catalog/actions/runs/49942479246)) | 2026-12-17 |
 | AM_VERSION 4.14.5, APIM_VERSION 4.14.12 | Not tried ([run](https://github.com/gravitee-io-labs/gravitee-lab-public-catalog/actions/runs/49850660479)) | 2026-12-16 |
 | AM_VERSION 4.14.5, APIM_VERSION 4.14.11 | Not tried ([run](https://github.com/gravitee-io-labs/gravitee-lab-public-catalog/actions/runs/49685039874)) | 2026-12-16 |

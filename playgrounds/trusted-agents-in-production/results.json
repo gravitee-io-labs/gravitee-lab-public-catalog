@@ -5,6 +5,19 @@
       "files": "a2614ad27b393484",
       "lab": "1b0257c176ffaf17694234bccbadfc3144a6b8d3",
       "result": "not tried",
+      "run": "https://github.com/gravitee-io-labs/gravitee-lab-public-catalog/actions/runs/50062401717",
+      "versions": {
+        "AM_REGISTRY": "graviteeio",
+        "AM_VERSION": "4.14.6",
+        "APIM_REGISTRY": "graviteeio",
+        "APIM_VERSION": "4.14.13"
+      }
+    },
+    {
+      "date": "2026-12-17",
+      "files": "a2614ad27b393484",
+      "lab": "1b0257c176ffaf17694234bccbadfc3144a6b8d3",
+      "result": "not tried",
       "run": "https://github.com/gravitee-io-labs/gravitee-lab-public-catalog/actions/runs/49942479246",
       "versions": {
         "AM_REGISTRY": "graviteeio",
