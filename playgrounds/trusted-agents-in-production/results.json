@@ -1,11 +1,11 @@
 {
   "results": [
     {
-      "date": "2026-12-17",
+      "date": "2026-12-18",
       "files": "a2614ad27b393484",
       "lab": "1b0257c176ffaf17694234bccbadfc3144a6b8d3",
       "result": "not tried",
-      "run": "https://github.com/gravitee-io-labs/gravitee-lab-public-catalog/actions/runs/50062401717",
+      "run": "https://github.com/gravitee-io-labs/gravitee-lab-public-catalog/actions/runs/50193413699",
       "versions": {
         "AM_REGISTRY": "graviteeio",
         "AM_VERSION": "4.14.6",
@@ -66,11 +66,11 @@
       }
     },
     {
-      "date": "2026-12-17",
+      "date": "2026-12-18",
       "files": "a2614ad27b393484",
       "lab": "1b0257c176ffaf17694234bccbadfc3144a6b8d3",
       "result": "not tried",
-      "run": "https://github.com/gravitee-io-labs/gravitee-lab-public-catalog/actions/runs/49942479246",
+      "run": "https://github.com/gravitee-io-labs/gravitee-lab-public-catalog/actions/runs/50193413699",
       "versions": {
         "AM_REGISTRY": "graviteeio",
         "AM_VERSION": "4.14.1",
@@ -79,11 +79,11 @@
       }
     },
     {
-      "date": "2026-12-17",
+      "date": "2026-12-18",
       "files": "a2614ad27b393484",
       "lab": "1b0257c176ffaf17694234bccbadfc3144a6b8d3",
       "result": "not tried",
-      "run": "https://github.com/gravitee-io-labs/gravitee-lab-public-catalog/actions/runs/49942479246",
+      "run": "https://github.com/gravitee-io-labs/gravitee-lab-public-catalog/actions/runs/50193413699",
       "versions": {
         "AM_REGISTRY": "graviteeio",
         "AM_VERSION": "4.14.0",
