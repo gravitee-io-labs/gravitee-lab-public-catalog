@@ -38,11 +38,11 @@ x-gravitee:
       APIM_REGISTRY: graviteeio
       AM_VERSION: "4.12.22"
       AM_REGISTRY: graviteeio
-    - APIM_VERSION: "4.13.23"
+    - APIM_VERSION: "4.13.24"
       APIM_REGISTRY: graviteeio
       AM_VERSION: "4.13.16"
       AM_REGISTRY: graviteeio
-    - APIM_VERSION: "4.14.13"
+    - APIM_VERSION: "4.14.14"
       APIM_REGISTRY: graviteeio
       AM_VERSION: "4.14.6"
       AM_REGISTRY: graviteeio
