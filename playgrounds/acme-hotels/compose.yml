@@ -36,13 +36,13 @@ x-gravitee:
   tested:
     - APIM_VERSION: "4.12.46"
       APIM_REGISTRY: graviteeio
-      AM_VERSION: "4.12.22"
+      AM_VERSION: "4.12.23"
       AM_REGISTRY: graviteeio
-    - APIM_VERSION: "4.13.24"
+    - APIM_VERSION: "4.13.25"
       APIM_REGISTRY: graviteeio
       AM_VERSION: "4.13.16"
       AM_REGISTRY: graviteeio
-    - APIM_VERSION: "4.14.14"
+    - APIM_VERSION: "4.14.15"
       APIM_REGISTRY: graviteeio
       AM_VERSION: "4.14.6"
       AM_REGISTRY: graviteeio
