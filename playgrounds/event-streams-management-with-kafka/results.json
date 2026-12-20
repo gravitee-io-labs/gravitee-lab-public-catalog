@@ -1,11 +1,11 @@
 {
   "results": [
     {
-      "date": "2026-12-19",
+      "date": "2026-12-20",
       "files": "0bddb867dace750d",
       "lab": "1b0257c176ffaf17694234bccbadfc3144a6b8d3",
       "result": "not tried",
-      "run": "https://github.com/gravitee-io-labs/gravitee-lab-public-catalog/actions/runs/50472594668",
+      "run": "https://github.com/gravitee-io-labs/gravitee-lab-public-catalog/actions/runs/50560020077",
       "versions": {
         "APIM_REGISTRY": "graviteeio",
         "APIM_VERSION": "4.15.0-alpha.8"
