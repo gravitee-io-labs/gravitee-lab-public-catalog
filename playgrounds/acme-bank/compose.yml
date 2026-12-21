@@ -52,11 +52,11 @@ x-gravitee:
         check: https://huggingface.co
         help: The gateway downloads its AI models (129 MB) from huggingface.co when it first deploys the LLM proxy. Without access the seed ends with a timeout
   tested:
-    - APIM_VERSION: "4.13.25"
+    - APIM_VERSION: "4.13.26"
       APIM_REGISTRY: graviteeio
       AM_VERSION: "4.13.17"
       AM_REGISTRY: graviteeio
-    - APIM_VERSION: "4.14.15"
+    - APIM_VERSION: "4.14.16"
       APIM_REGISTRY: graviteeio
       AM_VERSION: "4.14.7"
       AM_REGISTRY: graviteeio
