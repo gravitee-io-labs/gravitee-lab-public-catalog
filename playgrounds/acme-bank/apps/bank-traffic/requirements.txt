@@ -1,9 +1,9 @@
 # httpx2: the MCP and OpenAI SDKs; httpx: the A2A SDK and plain calls
 mcp==2.3.0
-a2a-sdk[http-server]==1.4.0
-openai==3.65.0
+a2a-sdk[http-server]==1.4.1
+openai==3.68.0
 starlette==1.10.0
-uvicorn==0.55.0
+uvicorn==0.57.0
 pydantic==2.14.4
 httpx==0.29.0
 httpx2==2.18.1
