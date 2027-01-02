@@ -1,4 +1,4 @@
-FROM node:26.13.1-alpine3.24@sha256:6bd9ab43c0ec0190ca7b2d193906cb8b7edf6e7f4afa43ddeccd6452710bffb5
+FROM node:26.15.1-alpine3.24@sha256:dd6f241b9c59c6b93629e3b597f4581a834bce342b9834a68cd6cb264abe113f
 # curl and jq for the demo's commands, and bash, which Claude Code needs on Alpine
 RUN apk add --no-cache bash curl jq \
  && npm install -g --no-fund --no-audit @anthropic-ai/claude-code@2.1.332 \
